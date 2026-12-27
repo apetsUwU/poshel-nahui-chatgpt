@@ -161,7 +161,7 @@ public class LegendsRebornMod implements ModInitializer {
         addTag(player, "legends_ability_until_" + until);
     }
 
-    private static int showAbility(ServerCommandSource source) throws Exception {
+    private static int showAbility(ServerCommandSource source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         Ability ability = abilityFor(getClass(player));
         if (ability == null) {
@@ -199,7 +199,7 @@ public class LegendsRebornMod implements ModInitializer {
 
     private record Ability(String name, StatusEffect effect, int seconds, int amplifier) { }
 
-    private static int chooseClass(ServerCommandSource source, String classId) throws Exception {
+    private static int chooseClass(ServerCommandSource source, String classId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         if (!CLASSES.contains(classId)) {
             source.sendError(Text.literal("Неизвестный класс. Используй /legends help."));
@@ -215,7 +215,7 @@ public class LegendsRebornMod implements ModInitializer {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int changeClassOnce(ServerCommandSource source, String classId) throws Exception {
+    private static int changeClassOnce(ServerCommandSource source, String classId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         if (!CLASSES.contains(classId)) {
             source.sendError(Text.literal("Неизвестный класс."));
@@ -244,7 +244,7 @@ public class LegendsRebornMod implements ModInitializer {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int investSkill(ServerCommandSource source, String skillId) throws Exception {
+    private static int investSkill(ServerCommandSource source, String skillId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         Skill skill = SKILLS.stream().filter(s -> s.id().equals(skillId)).findFirst().orElse(null);
         if (skill == null) {
@@ -270,7 +270,7 @@ public class LegendsRebornMod implements ModInitializer {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int showSkills(ServerCommandSource source) throws Exception {
+    private static int showSkills(ServerCommandSource source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         String classId = getClass(player);
         if (classId == null) {
@@ -287,7 +287,7 @@ public class LegendsRebornMod implements ModInitializer {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int showPoints(ServerCommandSource source) throws Exception {
+    private static int showPoints(ServerCommandSource source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         player.sendMessage(Text.literal("Очки навыков: " + getPoints(player)), false);
         return Command.SINGLE_SUCCESS;
@@ -315,7 +315,7 @@ public class LegendsRebornMod implements ModInitializer {
 
     private static int xpRequired(int level) { return 100 + (level - 1) * 50; }
 
-    private static int showLevel(ServerCommandSource source) throws Exception {
+    private static int showLevel(ServerCommandSource source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         int level = readNumberTag(player, "legends_level_", 1);
         int xp = readNumberTag(player, "legends_xp_", 0);
