@@ -32,3 +32,5 @@ jobs:
             build/libs/*.jar
             !build/libs/*-sources.jar
           if-no-files-found: error
+
+# Trigger build for the Ashen Wastes content batch.
