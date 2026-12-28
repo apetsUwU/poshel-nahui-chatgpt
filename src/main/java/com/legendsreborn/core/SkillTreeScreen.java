@@ -6,37 +6,69 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 import java.util.List;
 
-/** Expanded 12-node talent tree; server remains authoritative for requirements. */
+/** Large branch-focused talent interface with animated, individual icons and hover details. */
 public final class SkillTreeScreen extends Screen {
-    private static final int W = 620;
-    private static final int H = 410;
+    private static final String[] BRANCHES = {"ЗАЩИТА", "ВЫНОСЛИВОСТЬ", "ПУТЬ"};
+    private static final int[] BRANCH_COLORS = {0xFF6D9E91, 0xFFC17A5F, 0xFF9A82C8};
     private final String classId;
     private final int level;
     private final int points;
     private final int learnedMask;
+    private final int primaryBranchValue;
+    private int selectedBranch;
+    private int hoveredNode = -1;
 
-    public SkillTreeScreen(String classId, int level, int points, int learnedMask) {
+    public SkillTreeScreen(String classId, int level, int points, int learnedMask, int primaryBranch) {
         super(Text.literal("Древо талантов"));
         this.classId = classId == null ? "" : classId;
         this.level = level;
         this.points = points;
         this.learnedMask = learnedMask;
+        int primary = primaryBranch();
+        this.selectedBranch = primary >= 0 ? primary : 0;
     }
+
     @Override public boolean shouldPause() { return false; }
 
-    private float uiScale() {
-        float byWidth = (width - 20.0F) / (W + 10.0F);
-        float byHeight = (height - 20.0F) / (H + 10.0F);
-        return Math.max(0.25F, Math.min(1.0F, Math.min(byWidth, byHeight)));
+    private int panelWidth() { return Math.max(280, Math.min(820, width - 12)); }
+    private int panelHeight() { return Math.max(170, Math.min(650, height - 12)); }
+    private int left() { return (width - panelWidth()) / 2; }
+    private int top() { return (height - panelHeight()) / 2; }
+
+    private int primaryBranch() { return primaryBranchValue; }
+
+    private int learnedInBranch(int branch) {
+        int count = 0;
+        for (int row = 0; row < 4; row++) if ((learnedMask & (1 << (branch * 4 + row))) != 0) count++;
+        return count;
+    }
+
+    private boolean branchUnlocked(int branch) {
+        int primary = primaryBranch();
+        if (primary < 0 || branch == primary) return true;
+        return branch == (primary + 1) % 3 && learnedInBranch(primary) >= 3;
+    }
+
+    private boolean learned(int index) { return (learnedMask & (1 << index)) != 0; }
+
+    private boolean nodeAvailable(int branch, int row) {
+        if (!branchUnlocked(branch)) return false;
+        if (row == 0) return true;
+        return learned(branch * 4 + row - 1);
     }
 
     private String className() {
-        return switch(classId) {
-            case "warrior" -> "ВОИН"; case "archer" -> "ЛУЧНИК"; case "mage" -> "МАГ";
-            case "assassin" -> "АССАСИН"; case "paladin" -> "ПАЛАДИН"; case "druid" -> "ДРУИД";
+        return switch (classId) {
+            case "warrior" -> "ВОИН";
+            case "archer" -> "ЛУЧНИК";
+            case "mage" -> "МАГ";
+            case "assassin" -> "АССАСИН";
+            case "paladin" -> "ПАЛАДИН";
+            case "druid" -> "ДРУИД";
             default -> "КЛАСС НЕ ВЫБРАН";
         };
     }
@@ -44,81 +76,174 @@ public final class SkillTreeScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
-        float scale=uiScale();
-        float left=(width-W*scale)/2.0F, top=(height-H*scale)/2.0F;
-        int mx=(int)((mouseX-left)/scale), my=(int)((mouseY-top)/scale);
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(left,top,0.0F);
-        ctx.getMatrices().scale(scale,scale,1.0F);
-        int x=0, y=0;
-        ctx.fill(x-5,y-5,x+W+5,y+H+5,0xE00A0810);
-        ctx.fill(x,y,x+W,y+H,0xFF241A31);
-        ctx.fill(x+3,y+3,x+W-3,y+H-3,0xFF9B7146);
-        ctx.fill(x+6,y+6,x+W-6,y+H-6,0xFF171420);
-        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("ДРЕВО ТАЛАНТОВ"),x+W/2,y+12,0xFFFFD98A);
-        ctx.drawTextWithShadow(textRenderer,"ПУТЬ: "+className(),x+18,y+34,0xFFE8DDF0);
-        ctx.drawTextWithShadow(textRenderer,"УРОВЕНЬ "+level+"   ·   СВОБОДНЫЕ ОЧКИ: "+points,x+W-220,y+34,0xFFFFD98A);
-        ctx.drawTextWithShadow(textRenderer,"Три ветви специализации · каждый следующий узел требует предыдущий",x+18,y+52,0xFFBFAFCD);
-        ctx.fill(x+16,y+70,x+W-16,y+71,0xFF75583B);
+        int px = left(), py = top(), pw = panelWidth(), ph = panelHeight();
+        ctx.fill(px - 3, py - 3, px + pw + 3, py + ph + 3, 0xE0090711);
+        ctx.fill(px, py, px + pw, py + ph, 0xFF241A31);
+        ctx.fill(px + 2, py + 2, px + pw - 2, py + ph - 2, 0xFF9B7146);
+        ctx.fill(px + 5, py + 5, px + pw - 5, py + ph - 5, 0xFF171420);
+        ctx.fill(px + 9, py + 9, px + pw - 9, py + ph - 9, 0xFF211A2B);
 
-        String[] branches={"ЗАЩИТА","АТАКА","ПУТЬ"};
-        List<SkillTreeData.Node> nodes=SkillTreeData.nodes(classId);
-        if(nodes.isEmpty()){
-            ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("Выбери класс, чтобы увидеть его специализации."),x+W/2,y+180,0xFFFFD98A);
-        } else {
-            for(int col=0;col<3;col++){
-                int bx=x+17+col*198;
-                ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(branches[col]),bx+91,y+78,0xFFCBA66A);
-                for(int row=0;row<4;row++){
-                    int idx=col*4+row;
-                    SkillTreeData.Node node=nodes.get(idx);
-                    int nx=bx, ny=y+97+row*69;
-                    boolean learned=(learnedMask&(1<<idx))!=0;
-                    boolean prereq=row==0||(learnedMask&(1<<(idx-1)))!=0;
-                    boolean levelOk=level>=node.requiredLevel();
-                    boolean canBuy=!learned&&prereq&&levelOk&&points>0;
-                    int bg=learned?0xFF304B36:(canBuy?0xFF49374F:0xFF292432);
-                    ctx.fill(nx,ny,nx+184,ny+62,0xFF66513F);
-                    ctx.fill(nx+2,ny+2,nx+182,ny+60,bg);
-                    ctx.fill(nx+2,ny+2,nx+182,ny+5,learned?0xFF9FC66D:(canBuy?0xFFC69B55:0xFF625568));
-                    ctx.drawTextWithShadow(textRenderer,(row+1)+". "+node.name(),nx+8,ny+9,learned?0xFFBFF0A2:0xFFFFE4B0);
-                    ctx.drawTextWithShadow(textRenderer,node.effect(),nx+8,ny+25,0xFFD7CDE1);
-                    String status=learned?"ИЗУЧЕНО":(!prereq?"ЗАКРЫТО · ПРЕД. УЗЕЛ":(!levelOk?"ОТКРОЕТСЯ НА "+node.requiredLevel()+" УР.":(points>0?"ИЗУЧИТЬ · 1 ОЧКО":"НЕТ ОЧКОВ")));
-                    ctx.drawTextWithShadow(textRenderer,status,nx+8,ny+43,learned?0xFFBFF0A2:(canBuy?0xFFFFD98A:0xFFAAA0B0));
-                    if(row<3) ctx.fill(nx+90,ny+62,nx+94,ny+69,0xFF9D805C);
-                }
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ДРЕВО ТАЛАНТОВ"),
+                px + pw / 2, py + 9, 0xFFFFD98A);
+        ctx.drawTextWithShadow(textRenderer, "ПУТЬ: " + className(), px + 13, py + 10, 0xFFE8DDF0);
+        ctx.drawTextWithShadow(textRenderer, "УР. " + level + "  ·  ОЧКИ: " + points,
+                px + pw - 105, py + 10, 0xFFFFD98A);
+
+        int tabsY = py + 29;
+        int tabGap = 5;
+        int tabWidth = (pw - 34 - tabGap * 2) / 3;
+        for (int branch = 0; branch < 3; branch++) {
+            int tx = px + 12 + branch * (tabWidth + tabGap);
+            boolean unlocked = branchUnlocked(branch);
+            boolean active = branch == selectedBranch;
+            int base = unlocked ? BRANCH_COLORS[branch] : 0xFF514B59;
+            ctx.fill(tx, tabsY, tx + tabWidth, tabsY + 22, active ? 0xFFFFD98A : 0xFF6B594D);
+            ctx.fill(tx + 2, tabsY + 2, tx + tabWidth - 2, tabsY + 20,
+                    active ? base : (unlocked ? 0xFF332B3D : 0xFF25212D));
+            String label = unlocked ? BRANCHES[branch] : "ЗАПЕРТО";
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label),
+                    tx + tabWidth / 2, tabsY + 7, unlocked ? 0xFFF5EAD6 : 0xFF8C8491);
+        }
+
+        int primary = primaryBranch();
+        String routeText = primary < 0
+                ? "Выбери первую специализацию: она определит твой основной путь."
+                : (learnedInBranch(primary) < 3
+                    ? "Освой ещё " + (3 - learnedInBranch(primary)) + " талант(а) основной ветки, чтобы открыть соседнюю."
+                    : "Соседняя ветка открыта. Третья специализация останется запечатанной.");
+        ctx.drawTextWithShadow(textRenderer, routeText, px + 14, py + 56, 0xFFD4C4DE);
+
+        List<SkillTreeData.Node> nodes = SkillTreeData.nodes(classId);
+        hoveredNode = -1;
+        int nodeTop = py + 76;
+        int detailTop = py + ph - 47;
+        int gap = ph < 260 ? 3 : 6;
+        int available = Math.max(78, detailTop - nodeTop - 7);
+        int cardHeight = Math.max(18, Math.min(75, (available - gap * 3) / 4));
+        int cardWidth = pw - 26;
+        int iconSize = ph < 260 ? 16 : 24;
+        int localMouseX = mouseX - px;
+        int localMouseY = mouseY - py;
+
+        for (int row = 0; row < 4 && nodes.size() >= 12; row++) {
+            int index = selectedBranch * 4 + row;
+            SkillTreeData.Node node = nodes.get(index);
+            int ny = nodeTop + row * (cardHeight + gap);
+            boolean isLearned = learned(index);
+            boolean availableByPath = nodeAvailable(selectedBranch, row);
+            boolean levelOk = level >= node.requiredLevel();
+            boolean canBuy = availableByPath && !isLearned && levelOk && points > 0;
+            int nx = px + 13;
+            boolean hover = localMouseX >= 0 && mouseX >= nx && mouseX <= nx + cardWidth
+                    && mouseY >= ny && mouseY <= ny + cardHeight;
+            if (hover) hoveredNode = index;
+
+            int border = isLearned ? 0xFF8DBB77 : (canBuy ? 0xFFD7AE63 : 0xFF554B5E);
+            ctx.fill(nx, ny, nx + cardWidth, ny + cardHeight, border);
+            ctx.fill(nx + 2, ny + 2, nx + cardWidth - 2, ny + cardHeight - 2,
+                    isLearned ? 0xFF263E32 : (hover ? 0xFF40334F : 0xFF292432));
+            ctx.fill(nx + 2, ny + 2, nx + 5, ny + cardHeight - 2,
+                    isLearned ? 0xFF9FC66D : (canBuy ? 0xFFFFD17C : 0xFF625568));
+
+            int ix = nx + 8;
+            int iy = ny + (cardHeight - iconSize) / 2;
+            int frame = (int) ((System.currentTimeMillis() / 150L) % 4L);
+            Identifier icon = new Identifier(LegendsRebornMod.MOD_ID, "textures/gui/talents/" + node.icon() + ".png");
+            ctx.drawTexture(icon, ix, iy, 0, frame * 16, iconSize, iconSize, 16, 64);
+
+            int tx = ix + iconSize + 9;
+            int nameY = ny + (cardHeight < 28 ? 2 : 7);
+            ctx.drawTextWithShadow(textRenderer, (row + 1) + ". " + node.name(), tx, nameY,
+                    isLearned ? 0xFFBFF0A2 : 0xFFFFE4B0);
+            String state = isLearned ? "ИЗУЧЕНО"
+                    : (!availableByPath ? (primary < 0 ? "ВЫБЕРИ ПУТЬ" : "НУЖНО 3 ТАЛАНТА ОСНОВНОЙ ВЕТКИ")
+                    : (!levelOk ? "ОТКРОЕТСЯ НА " + node.requiredLevel() + " УР."
+                    : (row > 0 && !learned(index - 1) ? "СНАЧАЛА ПРЕДЫДУЩИЙ УЗЕЛ"
+                    : (points > 0 ? "ДОСТУПНО · 1 ОЧКО" : "НЕТ ОЧКОВ"))));
+            if (cardHeight >= 31) {
+                ctx.drawTextWithShadow(textRenderer, node.effect(), tx, nameY + 12, 0xFFD7CDE1);
+                ctx.drawTextWithShadow(textRenderer, state, tx, nameY + 25,
+                        isLearned ? 0xFFBFF0A2 : (canBuy ? 0xFFFFD98A : 0xFFAAA0B0));
+            } else {
+                ctx.drawTextWithShadow(textRenderer, state, tx, ny + cardHeight - 10,
+                        isLearned ? 0xFFBFF0A2 : (canBuy ? 0xFFFFD98A : 0xFFAAA0B0));
+            }
+            if (hover) {
+                ctx.fill(nx + 2, ny + 2, nx + cardWidth - 2, ny + 4, 0xFFFFD98A);
             }
         }
-        ctx.drawTextWithShadow(textRenderer,"Открывает новые пассивные усиления на уровнях 1 / 5 / 10 / 15.",
-                x+18,y+H-24,0xFFBFAFCD);
-        ctx.drawTextWithShadow(textRenderer,"ESC — закрыть",x+W-95,y+H-24,0xFFFFD98A);
-        super.render(ctx,mx,my,delta);
-        ctx.getMatrices().pop();
+
+        ctx.fill(px + 11, detailTop, px + pw - 11, py + ph - 10, 0xFF33283D);
+        if (hoveredNode >= 0 && nodes.size() >= 12) {
+            SkillTreeData.Node node = nodes.get(hoveredNode);
+            ctx.drawTextWithShadow(textRenderer, node.name(), px + 19, detailTop + 6, 0xFFFFD98A);
+            String description = node.description();
+            drawWrapped(ctx, description, px + 19, detailTop + 19, pw - 40,
+                    0xFFE0D7E8, ph < 260 ? 2 : 3);
+        } else {
+            ctx.drawTextWithShadow(textRenderer, "НАВЕДИ НА ТАЛАНТ, ЧТОБЫ УЗНАТЬ ПОДРОБНОСТИ",
+                    px + 19, detailTop + 11, 0xFFBFAFCD);
+        }
+        ctx.drawTextWithShadow(textRenderer, "B / ESC — закрыть", px + pw - 110, py + ph - 20, 0xFFFFD98A);
+        super.render(ctx, mouseX, mouseY, delta);
+    }
+
+    private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int color, int maxLines) {
+        String line = "";
+        int lines = 0;
+        for (String word : value.split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (textRenderer.getWidth(candidate) > maxWidth && !line.isEmpty()) {
+                ctx.drawTextWithShadow(textRenderer, line, x, y + lines * 10, color);
+                lines++;
+                line = word;
+                if (lines >= maxLines) return;
+            } else {
+                line = candidate;
+            }
+        }
+        if (!line.isEmpty() && lines < maxLines) {
+            ctx.drawTextWithShadow(textRenderer, line, x, y + lines * 10, color);
+        }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX,double mouseY,int button){
-        if(button==0&&!classId.isEmpty()){
-            float scale=uiScale();
-            double left=(width-W*scale)/2.0, top=(height-H*scale)/2.0;
-            double mx=(mouseX-left)/scale, my=(mouseY-top)/scale;
-            int x=0,y=0;
-            List<SkillTreeData.Node> nodes=SkillTreeData.nodes(classId);
-            for(int col=0;col<3;col++) for(int row=0;row<4;row++){
-                int idx=col*4+row,nx=x+17+col*198,ny=y+97+row*69;
-                if(mx>=nx&&mx<=nx+184&&my>=ny&&my<=ny+62){
-                    boolean learned=(learnedMask&(1<<idx))!=0;
-                    boolean prereq=row==0||(learnedMask&(1<<(idx-1)))!=0;
-                    SkillTreeData.Node node=nodes.get(idx);
-                    if(!learned&&prereq&&level>=node.requiredLevel()&&points>0){
-                        PacketByteBuf data = PacketByteBufs.create();
-                        data.writeString(node.id());
-                        ClientPlayNetworking.send(LegendsRebornMod.INVEST_SKILL_PACKET, data);
-                    }
-                    return true;
-                }
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        int px = left(), py = top(), pw = panelWidth(), ph = panelHeight();
+        int tabGap = 5;
+        int tabWidth = (pw - 34 - tabGap * 2) / 3;
+        int tabsY = py + 29;
+        for (int branch = 0; branch < 3; branch++) {
+            int tx = px + 12 + branch * (tabWidth + tabGap);
+            if (mouseX >= tx && mouseX <= tx + tabWidth && mouseY >= tabsY && mouseY <= tabsY + 22) {
+                if (branchUnlocked(branch)) selectedBranch = branch;
+                return true;
             }
         }
-        return super.mouseClicked(mouseX,mouseY,button);
+
+        List<SkillTreeData.Node> nodes = SkillTreeData.nodes(classId);
+        int nodeTop = py + 76;
+        int detailTop = py + ph - 47;
+        int gap = ph < 260 ? 3 : 6;
+        int available = Math.max(78, detailTop - nodeTop - 7);
+        int cardHeight = Math.max(18, Math.min(75, (available - gap * 3) / 4));
+        int cardWidth = pw - 26;
+        for (int row = 0; row < 4 && nodes.size() >= 12; row++) {
+            int index = selectedBranch * 4 + row;
+            int ny = nodeTop + row * (cardHeight + gap);
+            int nx = px + 13;
+            if (mouseX >= nx && mouseX <= nx + cardWidth && mouseY >= ny && mouseY <= ny + cardHeight) {
+                SkillTreeData.Node node = nodes.get(index);
+                if (nodeAvailable(selectedBranch, row) && !learned(index)
+                        && level >= node.requiredLevel() && points > 0) {
+                    PacketByteBuf data = PacketByteBufs.create();
+                    data.writeString(node.id());
+                    ClientPlayNetworking.send(LegendsRebornMod.INVEST_SKILL_PACKET, data);
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 }

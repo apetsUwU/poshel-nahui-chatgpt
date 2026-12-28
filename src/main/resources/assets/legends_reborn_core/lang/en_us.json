@@ -20,5 +20,11 @@
   "item.legends_reborn_core.paladin_sigil": "Paladin Sigil",
   "item.legends_reborn_core.druid_sigil": "Druid Sigil",
   "item.legends_reborn_core.forest_wisp_spawn_egg": "Forest Wisp Spawn Egg",
-  "entity.legends_reborn_core.forest_wisp": "Forest Wisp"
+  "entity.legends_reborn_core.forest_wisp": "Forest Wisp",
+  "item.legends_reborn_core.runic_pickaxe": "Runic Pickaxe",
+  "item.legends_reborn_core.runic_shovel": "Runic Shovel",
+  "item.legends_reborn_core.runic_helmet": "Runic Helmet",
+  "item.legends_reborn_core.runic_chestplate": "Runic Chestplate",
+  "item.legends_reborn_core.runic_leggings": "Runic Leggings",
+  "item.legends_reborn_core.runic_boots": "Runic Boots"
 }

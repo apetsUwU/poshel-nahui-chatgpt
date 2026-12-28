@@ -7,7 +7,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '0.6.0'
+version = '0.7.0'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -48,7 +48,14 @@ tasks.register('generateLegendsTextures') {
             essence: [0x20172C,0x54336F,0x9160B2,0xC99BE8,0xF5DFFF],
             healing: [0x46202D,0x8B3852,0xD75B75,0xF4A4A9,0xFFE4CF],
             mana_tonic: [0x12334B,0x236D93,0x42BBD0,0x9DECF0,0xE2FFFF],
-            guardian: [0x293A2A,0x557A45,0x9FB65B,0xE5D27A,0xFFF2C0]
+            guardian: [0x293A2A,0x557A45,0x9FB65B,0xE5D27A,0xFFF2C0],
+            runic: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
+            pickaxe: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
+            shovel: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
+            helmet: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
+            chestplate: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
+            leggings: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
+            boots: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB]
         ]
         def files = [
             field_guide:'guide', rune_shard:'rune', mana_crystal:'mana',
@@ -57,7 +64,10 @@ tasks.register('generateLegendsTextures') {
             assassin_sigil:'assassin', paladin_sigil:'paladin', druid_sigil:'druid',
             class_reforming_sigil:'reforge',
             monster_essence:'essence', healing_draught:'healing',
-            mana_tonic:'mana_tonic', guardian_elixir:'guardian'
+            mana_tonic:'mana_tonic', guardian_elixir:'guardian',
+            runic_pickaxe:'pickaxe', runic_shovel:'shovel',
+            runic_helmet:'helmet', runic_chestplate:'chestplate',
+            runic_leggings:'leggings', runic_boots:'boots'
         ]
         files.each { filename, kind ->
             def image = new BufferedImage(32,32,BufferedImage.TYPE_INT_ARGB)
@@ -132,6 +142,43 @@ tasks.register('generateLegendsTextures') {
                 px(8,17,p[3]);px(7,18,p[4]);px(23,20,p[3]);px(22,22,p[4])
                 rect(14,1,17,4,p[3]);rect(2,13,4,16,p[2]);rect(27,8,29,11,p[3])
                 px(16,28,p[4]);px(25,25,p[4]);px(5,25,p[3])
+            } else if(['pickaxe','shovel','helmet','chestplate','leggings','boots'].contains(kind)) {
+                // Compact runic gathering tools and a complete steel-and-rune armour set.
+                if(kind=='pickaxe') {
+                    rect(3,5,28,8,p[0]);rect(5,3,26,6,p[1]);rect(7,4,24,7,p[3])
+                    for(int i=0;i<17;i++) { px(19-i,8+i,p[0]);px(20-i,8+i,p[1]);px(21-i,8+i,p[3]); }
+                    rect(9,18,12,26,p[0]);rect(8,21,11,28,p[2])
+                    px(6,25,p[4]);px(9,23,p[4]);px(22,4,p[4])
+                } else if(kind=='shovel') {
+                    rect(14,9,17,28,p[0]);rect(15,10,16,27,p[3])
+                    rect(9,4,22,10,p[0]);rect(8,6,23,11,p[1])
+                    rect(9,7,22,9,p[3]);rect(11,10,20,12,p[0])
+                    px(12,6,p[4]);px(19,7,p[4]);px(15,24,p[4])
+                } else if(kind=='helmet') {
+                    rect(7,7,24,22,p[0]);rect(9,5,22,18,p[1])
+                    rect(11,7,20,15,p[2]);rect(8,16,23,20,p[0])
+                    rect(10,14,21,17,p[3]);rect(13,9,18,10,p[4])
+                    rect(6,10,8,18,p[3]);rect(23,10,25,18,p[3])
+                    px(12,18,p[4]);px(19,18,p[4])
+                } else if(kind=='chestplate') {
+                    rect(6,5,25,27,p[0]);rect(8,7,23,25,p[1])
+                    rect(11,8,20,22,p[2]);rect(5,7,10,18,p[3]);rect(21,7,26,18,p[3])
+                    rect(11,11,20,13,p[4]);rect(13,14,18,21,p[3])
+                    rect(9,22,22,26,p[0]);px(15,16,p[4]);px(16,17,p[4])
+                } else if(kind=='leggings') {
+                    rect(7,4,24,14,p[0]);rect(9,5,22,13,p[1])
+                    rect(10,13,14,27,p[0]);rect(18,13,22,27,p[0])
+                    rect(11,14,13,25,p[2]);rect(19,14,21,25,p[2])
+                    rect(9,13,14,16,p[3]);rect(18,13,23,16,p[3])
+                    rect(10,25,14,28,p[0]);rect(18,25,22,28,p[0])
+                    px(12,9,p[4]);px(20,9,p[4])
+                } else {
+                    rect(6,18,15,25,p[0]);rect(17,18,26,25,p[0])
+                    rect(8,20,15,24,p[1]);rect(17,20,24,24,p[1])
+                    rect(7,25,16,28,p[0]);rect(16,25,25,28,p[0])
+                    rect(9,21,12,22,p[4]);rect(20,21,23,22,p[4])
+                    rect(10,17,14,20,p[3]);rect(18,17,22,20,p[3])
+                }
             } else {
                 // Crystalline shards and shield-shaped class emblems.
                 for(int yy=3;yy<=28;yy++) {
@@ -174,7 +221,129 @@ tasks.register('generateLegendsTextures') {
                     for(int yy=10;yy<=20;yy+=3) px(19,yy,p[1])
                 }
             }
-            ImageIO.write(image,'png',new File(root,filename+'.png'))
+            // Four-frame sprite sheet: crisp drop shadow, rim light and drifting rune sparks.
+            def animated = new BufferedImage(32,128,BufferedImage.TYPE_INT_ARGB)
+            int[] pulse = [0, 12, 24, 12]
+            for(int frame=0;frame<4;frame++) {
+                int offsetY=frame*32
+                for(int yy=0;yy<32;yy++) for(int xx=0;xx<32;xx++) {
+                    if((image.getRGB(xx,yy) >>> 24) != 0 && xx+1<32 && yy+2<32) {
+                        animated.setRGB(xx+1,yy+2+offsetY,0x92070B13)
+                    }
+                }
+                for(int yy=0;yy<32;yy++) for(int xx=0;xx<32;xx++) {
+                    int argb=image.getRGB(xx,yy)
+                    int alpha=(argb >>> 24) & 255
+                    if(alpha==0) continue
+                    Color c=new Color(argb,true)
+                    int boost=pulse[frame]
+                    int red=Math.min(255,c.getRed()+boost)
+                    int green=Math.min(255,c.getGreen()+boost)
+                    int blue=Math.min(255,c.getBlue()+boost)
+                    animated.setRGB(xx,yy+offsetY,new Color(red,green,blue,alpha).getRGB())
+                    if(c.getRed()+c.getGreen()+c.getBlue()>510) {
+                        if(xx>0 && (image.getRGB(xx-1,yy)>>>24)==0) animated.setRGB(xx-1,yy+offsetY,0x48D5E9FF)
+                        if(yy>0 && (image.getRGB(xx,yy-1)>>>24)==0) animated.setRGB(xx,yy-1+offsetY,0x40FFF0C5)
+                    }
+                }
+                int sparkX=2+Math.floorMod(filename.hashCode()+frame*7,27)
+                int sparkY=3+Math.floorMod(filename.hashCode().intdiv(7)+frame*5,25)
+                animated.setRGB(sparkX,sparkY+offsetY,0xEFFFFFFF)
+                if(sparkX+1<32) animated.setRGB(sparkX+1,sparkY+offsetY,0xA8C9E9FF)
+            }
+            ImageIO.write(animated,'png',new File(root,filename+'.png'))
+            new File(root,filename+'.png.mcmeta').text='{"animation":{"frametime":6,"frames":[0,1,2,3]}}'
+        }
+
+        // Every talent gets its own unique, animated rune icon.
+        def talentRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/gui/talents').asFile
+        talentRoot.mkdirs()
+        def talentPalettes=[
+            warrior:[0xFF492B2C,0xFFB05B45,0xFFFFD18A],
+            archer:[0xFF244C39,0xFF77B66E,0xFFE0F4B2],
+            mage:[0xFF32265D,0xFF8372DF,0xFFE0D9FF],
+            assassin:[0xFF1E2434,0xFF65728F,0xFFE7EEFF],
+            paladin:[0xFF59451D,0xFFD4B35D,0xFFFFF1B5],
+            druid:[0xFF214A35,0xFF6FAA69,0xFFDFFFC6]
+        ]
+        def talentIds = ['warrior_iron_skin', 'warrior_fortress', 'warrior_fire_ward', 'warrior_last_stand', 'warrior_heavy_blow', 'warrior_berserker', 'warrior_warlord', 'warrior_colossus', 'warrior_battle_focus', 'warrior_charge', 'warrior_spring', 'warrior_storm', 'archer_quick_step', 'archer_falcon_stride', 'archer_windrunner', 'archer_soft_landing', 'archer_eagle_vitality', 'archer_high_ground', 'archer_skybound', 'archer_fieldcraft', 'archer_true_sight', 'archer_hunters_instinct', 'archer_pathfinder', 'archer_stillwater', 'mage_arcane_guard', 'mage_prismatic_ward', 'mage_mana_barrier', 'mage_spell_shield', 'mage_scorch_mastery', 'mage_phoenix_heart', 'mage_mana_flow', 'mage_arcane_haste', 'mage_spellweaver', 'mage_astral_focus', 'mage_gravity_bend', 'mage_overcharge', 'assassin_swift_reflex', 'assassin_shadowstep', 'assassin_phantom', 'assassin_shadow_sense', 'assassin_deadly_aim', 'assassin_executioner', 'assassin_second_breath', 'assassin_smoke_body', 'assassin_lucky_strike', 'assassin_dark_hunger', 'assassin_veil', 'assassin_blitz', 'paladin_aegis', 'paladin_bulwark', 'paladin_sanctuary', 'paladin_divine_guard', 'paladin_vanguard', 'paladin_crusader', 'paladin_sunfire', 'paladin_radiance', 'paladin_unbroken_oath', 'paladin_judgement', 'paladin_hallowed_ground', 'paladin_martyr', 'druid_natures_boon', 'druid_living_bark', 'druid_ancient_roots', 'druid_beast_stride', 'druid_wild_leap', 'druid_windleaf', 'druid_deep_roots', 'druid_river_soul', 'druid_moon_eyes', 'druid_green_heart', 'druid_stone_blood', 'druid_natures_wrath']
+        talentIds.eachWithIndex { id, talentIndex ->
+            def palette=talentPalettes[id.split('_')[0]]
+            int glyph=talentIndex % 8
+            int runeVariant=(int)(talentIndex / 8)
+            def sheet=new BufferedImage(16,64,BufferedImage.TYPE_INT_ARGB)
+            for(int frame=0;frame<4;frame++) {
+                def put={ int x,int y,int color ->
+                    if(x>=0&&x<16&&y>=0&&y<16) sheet.setRGB(x,y+frame*16,color)
+                }
+                for(int yy=2;yy<=13;yy++) {
+                    int half=yy<=8?yy-1:15-yy
+                    for(int xx=8-half;xx<=8+half;xx++) put(xx+1,yy+1,0xA0080810)
+                }
+                for(int yy=2;yy<=13;yy++) {
+                    int half=yy<=8?yy-1:15-yy
+                    for(int xx=8-half;xx<=8+half;xx++) put(xx,yy,palette[0])
+                }
+                for(int yy=3;yy<=12;yy++) {
+                    int half=yy<=8?yy-2:14-yy
+                    for(int xx=8-half;xx<=8+half;xx++) put(xx,yy,palette[1])
+                }
+                if(glyph==0) {
+                    for(int k=0;k<8;k++) { put(5+k,4+k,palette[2]); put(6+k,4+k,palette[2]); }
+                } else if(glyph==1) {
+                    for(int k=0;k<7;k++) { put(8,4+k,palette[2]); put(5+k,7,palette[2]); }
+                    put(7,5,palette[2]);put(9,9,palette[2])
+                } else if(glyph==2) {
+                    for(int k=0;k<7;k++) { put(8-k,5+k,palette[2]); put(8+k,5+k,palette[2]); }
+                    put(8,4,palette[2]);put(8,12,palette[2])
+                } else if(glyph==3) {
+                    for(int k=0;k<6;k++) { put(8,4+k,palette[2]); put(8+k/2,5+k,palette[2]); }
+                    put(6,6,palette[2]);put(10,6,palette[2])
+                } else if(glyph==4) {
+                    for(int k=0;k<8;k++) { put(4+k,8,palette[2]); put(8,4+k,palette[2]); }
+                    put(6,6,palette[0]);put(10,10,palette[0])
+                } else if(glyph==5) {
+                    for(int k=0;k<6;k++) { put(5+k,5+k,palette[2]); put(11-k,5+k,palette[2]); }
+                    put(8,8,palette[0])
+                } else if(glyph==6) {
+                    for(int k=0;k<7;k++) { put(5+k,5,palette[2]);put(5+k,10,palette[2]); }
+                    put(5,6,palette[2]);put(11,9,palette[2])
+                } else {
+                    put(8,4,palette[2]);put(7,5,palette[2]);put(9,5,palette[2])
+                    put(6,7,palette[2]);put(10,7,palette[2]);put(7,9,palette[2]);put(9,9,palette[2])
+                    put(8,11,palette[2])
+                }
+                // A distinct secondary sigil makes all 72 talent icons individually recognisable.
+                for(int j=0;j<=runeVariant;j++) {
+                    int sx=4+Math.floorMod(talentIndex*3+j*5,8)
+                    int sy=4+Math.floorMod(talentIndex*7+j*3,8)
+                    put(sx,sy,(j%2==0)?palette[2]:palette[0])
+                }
+                put(4+Math.floorMod(talentIndex,8),3,palette[2])
+                put(3,4+Math.floorMod(talentIndex/2,8),palette[1])
+                int flicker=frame%2==0?palette[2]:palette[1]
+                int sparkleX=2+Math.floorMod(id.hashCode()+frame*3,12)
+                int sparkleY=2+Math.floorMod(id.hashCode().intdiv(5)+frame*4,12)
+                put(sparkleX,sparkleY,flicker)
+                put(15-sparkleX,15-sparkleY,frame%2==0?0xBFFFFFFF:0x70707090)
+            }
+            ImageIO.write(sheet,'png',new File(talentRoot,id+'.png'))
+        }
+
+        // Runic armour UV textures: layered steel panels, bevel lines and glowing gold seams.
+        def armorRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/models/armor').asFile
+        armorRoot.mkdirs()
+        [1,2].each { layer ->
+            def armor=new BufferedImage(64,32,BufferedImage.TYPE_INT_ARGB)
+            for(int yy=0;yy<32;yy++) for(int xx=0;xx<64;xx++) {
+                int tile=(xx/8+yy/8+layer)%4
+                int color=tile==0?0xFF243447:(tile==1?0xFF405A70:(tile==2?0xFF68849A:0xFF35495E))
+                if(yy%8==0 || xx%16==0) color=0xFF172331
+                if((xx%16==7 && yy%8>1) || (yy%8==7 && xx%16>2)) color=0xFFC9A85E
+                if((xx+yy+layer*3)%17==0) color=0xFFDFF7FF
+                armor.setRGB(xx,yy,color)
+            }
+            ImageIO.write(armor,'png',new File(armorRoot,'runic_layer_'+layer+'.png'))
         }
     }
 }

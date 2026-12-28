@@ -15,6 +15,11 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import java.util.UUID;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
@@ -41,6 +46,9 @@ public class LegendsRebornMod implements ModInitializer {
     public static final Identifier SKILL_TREE_DATA_PACKET = new Identifier(MOD_ID, "skill_tree_data");
     public static final Identifier INVEST_SKILL_PACKET = new Identifier(MOD_ID, "invest_skill");
     private static long serverTicks;
+    private static final UUID ARMOR_MASTERY_UUID = UUID.fromString("5b9c9b4a-9c2a-4a80-8c43-010000000002");
+    private static final UUID ARMOR_TOUGHNESS_UUID = UUID.fromString("5b9c9b4a-9c2a-4a80-8c43-010000000003");
+    private static final UUID KNOCKBACK_WARD_UUID = UUID.fromString("5b9c9b4a-9c2a-4a80-8c43-010000000004");
 
     private static final Set<String> CLASSES = Set.of(
             "warrior", "archer", "mage", "assassin", "paladin", "druid"
@@ -51,9 +59,9 @@ public class LegendsRebornMod implements ModInitializer {
             new Skill("warrior_fortress", "warrior", "Крепость", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 5, "warrior_iron_skin"),
             new Skill("warrior_fire_ward", "warrior", "Закалённый в огне", "Иммунитет к огню.", StatusEffects.FIRE_RESISTANCE, 0, 10, "warrior_fortress"),
             new Skill("warrior_last_stand", "warrior", "Последний рубеж", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 15, "warrior_fire_ward"),
-            new Skill("warrior_heavy_blow", "warrior", "Тяжёлый удар", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 1, null),
-            new Skill("warrior_berserker", "warrior", "Ярость берсерка", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "warrior_heavy_blow"),
-            new Skill("warrior_warlord", "warrior", "Полководец", "Сила III постоянно.", StatusEffects.STRENGTH, 2, 10, "warrior_berserker"),
+            new Skill("warrior_heavy_blow", "warrior", "Закалённый дух", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 1, null),
+            new Skill("warrior_berserker", "warrior", "Ярость берсерка", "Скорость II постоянно.", StatusEffects.SPEED, 1, 5, "warrior_heavy_blow"),
+            new Skill("warrior_warlord", "warrior", "Полководец", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 10, "warrior_berserker"),
             new Skill("warrior_colossus", "warrior", "Гигант", "Дополнительное здоровье I.", StatusEffects.HEALTH_BOOST, 0, 15, "warrior_warlord"),
             new Skill("warrior_battle_focus", "warrior", "Боевой азарт", "Скорость I постоянно.", StatusEffects.SPEED, 0, 1, null),
             new Skill("warrior_charge", "warrior", "Стремительный натиск", "Скорость II постоянно.", StatusEffects.SPEED, 1, 5, "warrior_battle_focus"),
@@ -87,8 +95,8 @@ public class LegendsRebornMod implements ModInitializer {
             new Skill("assassin_shadowstep", "assassin", "Шаг из тени", "Скорость III постоянно.", StatusEffects.SPEED, 2, 5, "assassin_swift_reflex"),
             new Skill("assassin_phantom", "assassin", "Фантом", "Невидимость постоянно.", StatusEffects.INVISIBILITY, 0, 10, "assassin_shadowstep"),
             new Skill("assassin_shadow_sense", "assassin", "Чувство тени", "Ночное зрение постоянно.", StatusEffects.NIGHT_VISION, 0, 15, "assassin_phantom"),
-            new Skill("assassin_deadly_aim", "assassin", "Смертельная точность", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 1, null),
-            new Skill("assassin_executioner", "assassin", "Палач", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "assassin_deadly_aim"),
+            new Skill("assassin_deadly_aim", "assassin", "Смертельная точность", "Скорость I постоянно.", StatusEffects.SPEED, 0, 1, null),
+            new Skill("assassin_executioner", "assassin", "Палач", "Скорость II постоянно.", StatusEffects.SPEED, 1, 5, "assassin_deadly_aim"),
             new Skill("assassin_second_breath", "assassin", "Второе дыхание", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 10, "assassin_executioner"),
             new Skill("assassin_smoke_body", "assassin", "Дымчатая поступь", "Замедленное падение.", StatusEffects.SLOW_FALLING, 0, 15, "assassin_second_breath"),
             new Skill("assassin_lucky_strike", "assassin", "Удачный удар", "Удача I постоянно.", StatusEffects.LUCK, 0, 1, null),
@@ -99,12 +107,12 @@ public class LegendsRebornMod implements ModInitializer {
             new Skill("paladin_bulwark", "paladin", "Оплот", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 5, "paladin_aegis"),
             new Skill("paladin_sanctuary", "paladin", "Святилище", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 10, "paladin_bulwark"),
             new Skill("paladin_divine_guard", "paladin", "Божественная защита", "Поглощение I постоянно.", StatusEffects.ABSORPTION, 0, 15, "paladin_sanctuary"),
-            new Skill("paladin_vanguard", "paladin", "Авангард", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 1, null),
-            new Skill("paladin_crusader", "paladin", "Крестоносец", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "paladin_vanguard"),
+            new Skill("paladin_vanguard", "paladin", "Светлая клятва", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 1, null),
+            new Skill("paladin_crusader", "paladin", "Крестоносец", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 5, "paladin_vanguard"),
             new Skill("paladin_sunfire", "paladin", "Солнечный свет", "Иммунитет к огню.", StatusEffects.FIRE_RESISTANCE, 0, 10, "paladin_crusader"),
             new Skill("paladin_radiance", "paladin", "Сияние", "Регенерация II постоянно.", StatusEffects.REGENERATION, 1, 15, "paladin_sunfire"),
             new Skill("paladin_unbroken_oath", "paladin", "Нерушимая клятва", "Дополнительное здоровье I.", StatusEffects.HEALTH_BOOST, 0, 1, null),
-            new Skill("paladin_judgement", "paladin", "Правосудие", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "paladin_unbroken_oath"),
+            new Skill("paladin_judgement", "paladin", "Правосудие", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 5, "paladin_unbroken_oath"),
             new Skill("paladin_hallowed_ground", "paladin", "Святая земля", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 10, "paladin_judgement"),
             new Skill("paladin_martyr", "paladin", "Мученик", "Регенерация III постоянно.", StatusEffects.REGENERATION, 2, 15, "paladin_hallowed_ground"),
             new Skill("druid_natures_boon", "druid", "Дар природы", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 1, null),
@@ -118,7 +126,7 @@ public class LegendsRebornMod implements ModInitializer {
             new Skill("druid_moon_eyes", "druid", "Лунное зрение", "Ночное зрение.", StatusEffects.NIGHT_VISION, 0, 1, null),
             new Skill("druid_green_heart", "druid", "Зелёное сердце", "Регенерация II постоянно.", StatusEffects.REGENERATION, 1, 5, "druid_moon_eyes"),
             new Skill("druid_stone_blood", "druid", "Кровь камня", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 10, "druid_green_heart"),
-            new Skill("druid_natures_wrath", "druid", "Гнев природы", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 15, "druid_stone_blood")
+            new Skill("druid_natures_wrath", "druid", "Гнев природы", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 15, "druid_stone_blood")
     );
 
     private static final SuggestionProvider<ServerCommandSource> CLASS_SUGGESTIONS =
@@ -241,15 +249,69 @@ public class LegendsRebornMod implements ModInitializer {
             if (hasItem(player, LegendsItems.HEALING_DRAUGHT)) discover(player, 512);
             if (hasItem(player, LegendsItems.MANA_TONIC)) discover(player, 1024);
             if (hasItem(player, LegendsItems.GUARDIAN_ELIXIR)) discover(player, 2048);
+            if (hasItem(player, LegendsItems.RUNIC_PICKAXE) || hasItem(player, LegendsItems.RUNIC_SHOVEL)) discover(player, 4096);
+            if (hasItem(player, LegendsItems.RUNIC_HELMET) || hasItem(player, LegendsItems.RUNIC_CHESTPLATE)
+                    || hasItem(player, LegendsItems.RUNIC_LEGGINGS) || hasItem(player, LegendsItems.RUNIC_BOOTS)) discover(player, 8192);
             if (!player.getWorld().getEntitiesByType(LegendsEntities.FOREST_WISP,
                     player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 32);
             for (Skill skill : SKILLS) {
-                if (hasTag(player, skillTag(skill.id()))) {
+                if (hasTag(player, skillTag(skill.id())) && skill.effect() != null) {
                     player.addStatusEffect(new StatusEffectInstance(
                             skill.effect(), 40, skill.amplifier(), true, false, true));
                 }
             }
+            updateTalentAttributes(player);
         }
+    }
+
+
+    private static void updateTalentAttributes(ServerPlayerEntity player) {
+        boolean armorMastery = hasTag(player, skillTag("warrior_fortress"))
+                || hasTag(player, skillTag("paladin_bulwark"))
+                || hasTag(player, skillTag("druid_ancient_roots"));
+        setTalentModifier(player, EntityAttributes.GENERIC_ARMOR, ARMOR_MASTERY_UUID,
+                armorMastery, 0.20, EntityAttributeModifier.Operation.MULTIPLY_TOTAL, "LEGENDS armor mastery");
+
+        boolean armorToughness = hasTag(player, skillTag("paladin_divine_guard"))
+                || hasTag(player, skillTag("mage_spell_shield"));
+        double toughness = hasTag(player, skillTag("paladin_divine_guard")) ? 3.0 : 2.0;
+        setTalentModifier(player, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, ARMOR_TOUGHNESS_UUID,
+                armorToughness, toughness, EntityAttributeModifier.Operation.ADDITION, "LEGENDS armor toughness");
+
+        boolean knockbackWard = hasTag(player, skillTag("warrior_last_stand"))
+                || hasTag(player, skillTag("paladin_unbroken_oath"));
+        setTalentModifier(player, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KNOCKBACK_WARD_UUID,
+                knockbackWard, 0.35, EntityAttributeModifier.Operation.ADDITION, "LEGENDS knockback ward");
+    }
+
+    private static void setTalentModifier(ServerPlayerEntity player, EntityAttribute attribute, UUID id,
+                                          boolean enabled, double amount,
+                                          EntityAttributeModifier.Operation operation, String name) {
+        EntityAttributeInstance instance = player.getAttributeInstance(attribute);
+        if (instance == null) return;
+        EntityAttributeModifier existing = instance.getModifier(id);
+        if (enabled && existing == null) {
+            instance.addPersistentModifier(new EntityAttributeModifier(id, name, amount, operation));
+        } else if (!enabled && existing != null) {
+            instance.removeModifier(id);
+        }
+    }
+
+    private static int learnedInBranch(ServerPlayerEntity player, List<Skill> tree, int branch) {
+        int count = 0;
+        for (int row = 0; row < 4; row++) {
+            if (hasTag(player, skillTag(tree.get(branch * 4 + row).id()))) count++;
+        }
+        return count;
+    }
+
+    private static int primaryBranch(ServerPlayerEntity player, List<Skill> tree) {
+        int stored = readNumberTag(player, PRIMARY_BRANCH_TAG, -1);
+        if (stored >= 0 && stored < 3) return stored;
+        for (int branch = 0; branch < 3; branch++) {
+            if (hasTag(player, skillTag(tree.get(branch * 4).id()))) return branch;
+        }
+        return -1;
     }
 
     private static final int ABILITY_COOLDOWN = 60 * 20;
@@ -257,7 +319,7 @@ public class LegendsRebornMod implements ModInitializer {
     private static Ability abilityFor(String classId) {
         if (classId == null) return null;
         return switch (classId) {
-            case "warrior" -> new Ability("Боевой натиск", StatusEffects.STRENGTH, 8, 0);
+            case "warrior" -> new Ability("Железная стойка", StatusEffects.RESISTANCE, 8, 0);
             case "archer" -> new Ability("Орлиная реакция", StatusEffects.SPEED, 10, 1);
             case "mage" -> new Ability("Чародейский барьер", StatusEffects.RESISTANCE, 8, 1);
             case "assassin" -> new Ability("Теневой рывок", StatusEffects.SPEED, 6, 2);
@@ -338,7 +400,7 @@ public class LegendsRebornMod implements ModInitializer {
         }
         setClass(player, classId);
         setPoints(player, 3);
-        player.sendMessage(Text.literal("Класс выбран: " + classId + ". Ты получил 3 очка навыков."), false);
+        player.sendMessage(Text.literal("Класс выбран: " + classId + ". Ты получил 3 очка талантов."), false);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -366,6 +428,7 @@ public class LegendsRebornMod implements ModInitializer {
         int points = getPoints(player) + refunded;
         setPoints(player, points);
         setClass(player, classId);
+        writeNumberTag(player, PRIMARY_BRANCH_TAG, -1);
         addTag(player, "legends_respec_used");
         player.sendMessage(Text.literal("Класс изменён на " + classId + ". Возвращено очков навыков: " + refunded + ". Доступно очков: " + points + "."), false);
         return Command.SINGLE_SUCCESS;
@@ -381,6 +444,22 @@ public class LegendsRebornMod implements ModInitializer {
         if (!skill.ownerClass().equals(getClass(player))) {
             source.sendError(Text.literal("Этот навык недоступен твоему классу."));
             return 0;
+        }
+        List<Skill> tree = SKILLS.stream().filter(s -> s.ownerClass().equals(skill.ownerClass())).toList();
+        int nodeIndex = tree.indexOf(skill);
+        int branch = nodeIndex / 4;
+        int row = nodeIndex % 4;
+        int primary = primaryBranch(player, tree);
+        if (primary < 0) {
+            if (row != 0) {
+                source.sendError(Text.literal("Сначала выбери основную специализацию, изучив первый талант одной из веток."));
+                return 0;
+            }
+        } else if (branch != primary) {
+            if (branch != (primary + 1) % 3 || learnedInBranch(player, tree, primary) < 3) {
+                source.sendError(Text.literal("Эта ветка запечатана. Изучи 3 таланта основной ветки, чтобы открыть соседнюю."));
+                return 0;
+            }
         }
         int level = readNumberTag(player, "legends_level_", 1);
         if (level < skill.requiredLevel()) {
@@ -402,6 +481,7 @@ public class LegendsRebornMod implements ModInitializer {
         }
         setPoints(player, points - 1);
         addTag(player, skillTag(skillId));
+        if (primary < 0) writeNumberTag(player, PRIMARY_BRANCH_TAG, branch);
         player.sendMessage(Text.literal("Навык изучен: " + skill.displayName() + ". Осталось очков: " + (points - 1) + "."), false);
         return Command.SINGLE_SUCCESS;
     }
@@ -548,6 +628,7 @@ public class LegendsRebornMod implements ModInitializer {
     }
 
     private static String skillTag(String skillId) { return "legends_skill_" + skillId; }
+    private static final String PRIMARY_BRANCH_TAG = "legends_primary_branch_";
     private static boolean hasTag(ServerPlayerEntity player, String tag) { return player.getCommandTags().contains(tag); }
     private static void addTag(ServerPlayerEntity player, String tag) { if (!hasTag(player, tag)) player.addCommandTag(tag); }
     private static void removeTag(ServerPlayerEntity player, String tag) { player.removeScoreboardTag(tag); }
@@ -647,6 +728,13 @@ public class LegendsRebornMod implements ModInitializer {
         data.writeVarInt(readNumberTag(player, "legends_level_", 1));
         data.writeVarInt(getPoints(player));
         data.writeVarInt(learned);
+        int primary = -1;
+        if (classId != null) {
+            List<Skill> tree = SKILLS.stream().filter(skill -> skill.ownerClass().equals(classId)).toList();
+            primary = primaryBranch(player, tree);
+            if (primary >= 0) writeNumberTag(player, PRIMARY_BRANCH_TAG, primary);
+        }
+        data.writeVarInt(primary);
         ServerPlayNetworking.send(player, SKILL_TREE_DATA_PACKET, data);
     }
 

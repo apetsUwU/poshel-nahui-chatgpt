@@ -33,8 +33,8 @@ public class LegendsRebornClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(LegendsRebornMod.SKILL_TREE_DATA_PACKET,
                 (client, handler, buf, responseSender) -> {
                     String classId=buf.readString(32);
-                    int level=buf.readVarInt(),points=buf.readVarInt(),learned=buf.readVarInt();
-                    client.execute(() -> client.setScreen(new SkillTreeScreen(classId,level,points,learned)));
+                    int level=buf.readVarInt(),points=buf.readVarInt(),learned=buf.readVarInt(),primary=buf.readVarInt();
+                    client.execute(() -> client.setScreen(new SkillTreeScreen(classId,level,points,learned,primary)));
                 });
 
         KeyBinding cast=KeyBindingHelper.registerKeyBinding(new KeyBinding(

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "I I",
+    "R R"
+  ],
+  "key": {
+    "R": {
+      "item": "legends_reborn_core:rune_shard"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "legends_reborn_core:runic_leggings",
+    "count": 1
+  }
+}

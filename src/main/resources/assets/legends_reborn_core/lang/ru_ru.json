@@ -20,5 +20,11 @@
   "item.legends_reborn_core.paladin_sigil": "Знак паладина",
   "item.legends_reborn_core.druid_sigil": "Знак друида",
   "item.legends_reborn_core.forest_wisp_spawn_egg": "Яйцо призыва лесного огонька",
-  "entity.legends_reborn_core.forest_wisp": "Лесной огонёк"
+  "entity.legends_reborn_core.forest_wisp": "Лесной огонёк",
+  "item.legends_reborn_core.runic_pickaxe": "Руническая кирка",
+  "item.legends_reborn_core.runic_shovel": "Руническая лопата",
+  "item.legends_reborn_core.runic_helmet": "Рунический шлем",
+  "item.legends_reborn_core.runic_chestplate": "Руническая кираса",
+  "item.legends_reborn_core.runic_leggings": "Рунические поножи",
+  "item.legends_reborn_core.runic_boots": "Рунические ботинки"
 }

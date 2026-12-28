@@ -1,22 +1,32 @@
-# LEGENDS: Reborn Core 0.6.0
+# LEGENDS: Reborn Core 0.7.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 ## Included
 
-- Six playable classes with first-join class selection.
-- Responsive class selection, talent tree and field journal screens that scale to the available GUI resolution.
-- **72 passive talents**: 12 per class, split into three branches; tiers open at RPG levels 1, 5, 10 and 15.
+- Six playable classes with the first-join class selection screen.
+- A larger, branch-focused talent interface with 72 talents in total (12 per class).
+- **72 individual animated talent icons** generated as 4-frame rune badges. Hovering a node displays its full description.
+- Specialisation rules: choose one primary branch first. After learning three talents in it, only the adjacent branch opens; the third branch remains sealed. The primary branch is saved per player and reset by the one-time class change.
+- Talent tiers unlock at RPG levels 1, 5, 10 and 15. Every node also requires its previous node in that branch.
+- Defensive passive bonuses beyond vanilla potion effects: +20% armour value, +2 or +3 armour toughness and +35% knockback resistance, depending on the talents learned.
 - RPG experience from defeating hostile mobs, with extra rewards from elite enemies and bosses.
 - **B** opens the talent tree; **R** activates the class ability. Both keybinds can be changed in Controls.
-- An illustrated discovery-based **Полевой журнал** with paged entries and separate sections.
-- **Four new items**: Monster Essence, Healing Draught, Mana Tonic and Guardian Elixir.
-- Monster Essence drops from hostile mobs (22% chance) and is guaranteed by elite enemies.
-- Three new crafting recipes for the draught and tonics.
-- Detailed original 32×32 pixel-art item textures generated during the Gradle build.
-- One-time class respecialization through the expensive Class Reforging Sigil (4 Netherite Ingots, 4 Echo Shards, 1 Nether Star).
+- A parchment-style **Полевой журнал** with native-size, no-shadow text, clear pagination and discovery-gated entries.
+- Four alchemy items: Monster Essence, Healing Draught, Mana Tonic and Guardian Elixir.
+- A starter runic gathering kit: **Руническая кирка** and **Руническая лопата**.
+- A full four-piece **Руническая броня** set with its own armour-layer textures.
+- Original animated item textures with drop shadows, highlights and small moving glints, generated during the Gradle build.
+- One-time class respecialisation through the expensive Class Reforging Sigil (4 Netherite Ingots, 4 Echo Shards, 1 Nether Star).
 
-## New consumables
+## Runic starter equipment
+
+- **Руническая кирка** — early mining tool with iron-tier mining level and increased durability.
+- **Руническая лопата** — early gathering tool with increased durability.
+- **Руническая броня** — helmet, chestplate, leggings and boots. Its protection is close to iron armour, with 1.0 toughness and a small built-in knockback resistance.
+- Tools and armour use Rune Shards and iron ingots in their recipes. See the in-game journal for the item notes.
+
+## Alchemy
 
 - **Лечебный настой** — right-click restores 6 health and grants Regeneration I for 5 seconds.
 - **Тоник маны** — right-click grants Haste I for 30 seconds and Regeneration I for 10 seconds.
@@ -25,18 +35,19 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 ## Controls and progression
 
-- First time you enter a world without a chosen class, select one in the class screen.
-- Press **B** to open the talent tree. There are 12 nodes in three branches for every class.
-- Nodes require the matching RPG level, talent points and the previous node in that branch.
-- Defeat hostile mobs to earn RPG XP and points.
-- Right-click the **Полевой журнал** to read discovered entries. New pages unlock as you collect mod items or meet the Forest Wisp.
-- Right-click the **Печать перемены** to choose a new class. It is consumed and can be used once per player per world.
+1. On first entry to a world without a chosen class, select one in the class screen.
+2. Press **B** to open the talent tree. Pick one root node to commit to a primary branch.
+3. Learn three talents in that branch to unlock its neighbouring branch. Your third branch remains sealed.
+4. Nodes require their RPG level, a free talent point and the previous node in that branch.
+5. Defeat hostile mobs to earn RPG XP and points.
+6. Right-click the **Полевой журнал** to read discovered entries. New pages unlock as you collect mod items or meet the Forest Wisp.
+7. Right-click the **Печать перемены** to choose a new class. It is consumed and can be used once per player per world.
 
 ## Install
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
 2. Remove older LEGENDS JAR files from the instance's `mods` folder.
-3. Put `legends-reborn-core-0.6.0.jar` in the folder.
+3. Put `legends-reborn-core-0.7.0.jar` in the folder.
 4. Launch the Fabric profile.
 
 The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creature models, dungeons, equipment progression, additional dimensions and more unique enemies are future development work.

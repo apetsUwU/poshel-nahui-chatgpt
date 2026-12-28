@@ -7,11 +7,10 @@ import net.minecraft.text.Text;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Responsive parchment-style journal with discovery-gated entries and paging. */
+/** Parchment journal laid out at native GUI scale so glyphs stay crisp and readable. */
 public final class FieldGuideScreen extends Screen {
-    private static final int W=570,H=340;
-    private static final String[] TABS={"ВСЁ","МАТЕРИАЛЫ","АРТЕФАКТЫ","БЕСТИАРИЙ","КЛАССЫ"};
-    private static final List<Entry> ENTRIES=List.of(
+    private static final String[] TABS = {"ВСЁ", "МАТЕРИАЛЫ", "АРТЕФАКТЫ", "БЕСТИАРИЙ", "КЛАССЫ"};
+    private static final List<Entry> ENTRIES = List.of(
         new Entry(0,0,"Путеводитель","ВСТУПЛЕНИЕ","Этот журнал собирает знания о мире LEGENDS: реликвиях, существах и путях развития.","Новые страницы открываются навсегда, когда ты находишь соответствующие предметы или встречаешь существ. Исследуй мир, собирай редкости и возвращайся к записям."),
         new Entry(1,1,"Осколок руны","МАТЕРИАЛ","Фрагмент древней руны с остаточной магической энергией.","Используется в рецептах сильных настоев и редких артефактов."),
         new Entry(1,2,"Кристалл маны","МАТЕРИАЛ","Кристалл, в котором сосредоточена чистая магическая энергия.","Основной ингредиент магических тоников и алхимических смесей."),
@@ -22,121 +21,175 @@ public final class FieldGuideScreen extends Screen {
         new Entry(2,1024,"Тоник маны","РАСХОДНИК","Напиток для восстановления магического ритма.","ПКМ даёт Спешку I на 30 секунд и Регенерацию I на 10 секунд."),
         new Entry(2,2048,"Эликсир хранителя","РАСХОДНИК","Крепкий настой защитной алхимии.","ПКМ даёт Сопротивление I на 20 секунд и Поглощение I на 15 секунд."),
         new Entry(3,32,"Лесной огонёк","МИРНОЕ СУЩЕСТВО","Небольшой дух с мягким бирюзовым сиянием.","В текущей версии использует модель и поведение Аллея. Призывается яйцом из вкладки LEGENDS. Уникальные способности и естественное появление ещё разрабатываются."),
-        new Entry(4,64,"Шесть путей","РАЗВИТИЕ","В LEGENDS доступны шесть направлений: воин, лучник, маг, ассасин, паладин и друид.","Первый выбор класса появляется при входе в новый мир. Класс открывает собственное древо из 12 пассивных талантов. Клавиша B открывает древо, R применяет активную способность."),
+        new Entry(4,64,"Шесть путей","РАЗВИТИЕ","В LEGENDS доступны шесть направлений: воин, лучник, маг, ассасин, паладин и друид.","Первый выбор класса появляется при входе в мир. Класс открывает собственное древо из 12 талантов в трёх ветвях. B открывает древо, R применяет активную способность."),
         new Entry(4,16,"Знаки классов","РЕЛИКВИИ","Знаки символизируют шесть путей, но сами по себе не меняют специализацию.","Начальный класс выбирается в стартовом меню. Для единственной смены класса за мир нужна Печать перемены."),
-        new Entry(4,128,"Печать перемены","ЛЕГЕНДАРНЫЙ АРТЕФАКТ","Реликвия, способная переплести судьбу и изменить выбранный путь.","Рецепт крайне дорог: 4 незеритовых слитка, 4 эхо-осколка и звезда Незера. Использовать можно один раз на игрока в этом мире. ПКМ открывает меню смены класса.")
+        new Entry(4,128,"Печать перемены","ЛЕГЕНДАРНЫЙ АРТЕФАКТ","Реликвия, способная переплести судьбу и изменить выбранный путь.","Рецепт: 4 незеритовых слитка, 4 эхо-осколка и звезда Незера. Использовать можно один раз на игрока в этом мире."),
+        new Entry(1,4096,"Рунические инструменты","СНАРЯЖЕНИЕ","Первый набор инструментов, выкованный из железа и рунических осколков.","Руническая кирка добывает руды уровня железной кирки, а лопата ускоряет работу с землёй, песком и гравием. Оба инструмента прочнее обычного железного снаряжения."),
+        new Entry(1,8192,"Руническая броня","СНАРЯЖЕНИЕ","Комплект лёгкой брони с металлическими пластинами и рунической инкрустацией.","Комплект даёт защиту, близкую к железной броне, а материал немного повышает стойкость.")
     );
     private final int discoveries;
-    private int tab,selected,page;
+    private int tab, selected, page;
 
-    public FieldGuideScreen(int discoveries){super(Text.literal("Полевой журнал LEGENDS"));this.discoveries=discoveries;}
-    @Override public boolean shouldPause(){return false;}
-    private boolean open(Entry e){return e.bit()==0||(discoveries&e.bit())!=0;}
-    private List<Integer> filteredRows(){
-        List<Integer> r=new ArrayList<>();
-        for(int i=0;i<ENTRIES.size();i++)if(tab==0||ENTRIES.get(i).tab()==tab)r.add(i);
-        return r;
+    public FieldGuideScreen(int discoveries) {
+        super(Text.literal("Полевой журнал LEGENDS"));
+        this.discoveries = discoveries;
     }
-    private List<Integer> rows(){
-        List<Integer> all=filteredRows();
-        int from=Math.min(page*8,all.size());
-        return new ArrayList<>(all.subList(from,Math.min(from+8,all.size())));
+
+    @Override public boolean shouldPause() { return false; }
+
+    private boolean open(Entry e) { return e.bit() == 0 || (discoveries & e.bit()) != 0; }
+
+    private int panelWidth() { return Math.max(280, Math.min(900, width - 12)); }
+    private int panelHeight() { return Math.max(170, Math.min(650, height - 12)); }
+    private int left() { return (width - panelWidth()) / 2; }
+    private int top() { return (height - panelHeight()) / 2; }
+    private int listWidth() { return Math.max(112, (panelWidth() - 34) * 42 / 100); }
+
+    private List<Integer> filteredRows() {
+        List<Integer> result = new ArrayList<>();
+        for (int i = 0; i < ENTRIES.size(); i++) {
+            if (tab == 0 || ENTRIES.get(i).tab() == tab) result.add(i);
+        }
+        return result;
     }
-    private int pageCount(){return Math.max(1,(filteredRows().size()+7)/8);}
-    private float uiScale(){
-        float bw=(width-20.0F)/(W+10.0F),bh=(height-20.0F)/(H+10.0F);
-        return Math.max(0.25F,Math.min(1.0F,Math.min(bw,bh)));
+
+    private List<Integer> rows() {
+        List<Integer> all = filteredRows();
+        int from = Math.min(page * 8, all.size());
+        return new ArrayList<>(all.subList(from, Math.min(from + 8, all.size())));
+    }
+
+    private int pageCount() { return Math.max(1, (filteredRows().size() + 7) / 8); }
+
+    private void drawPlain(DrawContext ctx, String value, int x, int y, int color) {
+        ctx.drawText(textRenderer, Text.literal(value), x, y, color, false);
     }
 
     @Override
-    public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
-        float scale=uiScale(),left=(width-W*scale)/2.0F,top=(height-H*scale)/2.0F;
-        int mx=(int)((mouseX-left)/scale),my=(int)((mouseY-top)/scale);
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(left,top,0.0F);
-        ctx.getMatrices().scale(scale,scale,1.0F);
-        int x=0,y=0;
+        int px = left(), py = top(), pw = panelWidth(), ph = panelHeight();
+        int lw = listWidth();
+        ctx.fill(px - 3, py - 3, px + pw + 3, py + ph + 3, 0xE0090706);
+        ctx.fill(px, py, px + pw, py + ph, 0xFF4A2D1A);
+        ctx.fill(px + 3, py + 3, px + pw - 3, py + ph - 3, 0xFFC39A61);
+        ctx.fill(px + 6, py + 6, px + pw - 6, py + ph - 6, 0xFFF0DDB7);
+        ctx.fill(px + 10, py + 10, px + lw, py + ph - 10, 0xFFE5D0A7);
+        ctx.fill(px + lw + 4, py + 10, px + pw - 10, py + ph - 10, 0xFFF4E7C8);
+        ctx.fill(px + lw, py + 10, px + lw + 4, py + ph - 10, 0xFF9B764B);
 
-        ctx.fill(x-5,y-5,x+W+5,y+H+5,0xE0090706);
-        ctx.fill(x,y,x+W,y+H,0xFF4A2D1A);
-        ctx.fill(x+4,y+4,x+W-4,y+H-4,0xFFC39A61);
-        ctx.fill(x+8,y+8,x+W-8,y+H-8,0xFFF0DDB7);
-        ctx.fill(x+12,y+12,x+W/2-3,y+H-12,0xFFE5D0A7);
-        ctx.fill(x+W/2+3,y+12,x+W-12,y+H-12,0xFFF4E7C8);
-        ctx.fill(x+W/2-3,y+12,x+W/2+3,y+H-12,0xFF9B764B);
-        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("ПОЛЕВОЙ ЖУРНАЛ"),x+W/2,y+13,0xFF52351D);
-        ctx.drawTextWithShadow(textRenderer,"АРХИВ ПУТЕШЕСТВЕННИКА",x+18,y+33,0xFF795B37);
-        for(int i=0;i<TABS.length;i++){
-            int tx=x+14+i*109;
-            ctx.fill(tx,y+51,tx+103,y+73,i==tab?0xFF89643C:0xFFC5A477);
-            ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(TABS[i]),tx+51,y+58,i==tab?0xFFFFFFFF:0xFF533B27);
+        drawPlain(ctx, "ПОЛЕВОЙ ЖУРНАЛ", px + 16, py + 12, 0xFF52351D);
+        drawPlain(ctx, "АРХИВ ПУТЕШЕСТВЕННИКА", px + 16, py + 27, 0xFF795B37);
+
+        int tabGap = 3;
+        int tabW = (pw - 34 - tabGap * (TABS.length - 1)) / TABS.length;
+        for (int i = 0; i < TABS.length; i++) {
+            int tx = px + 16 + i * (tabW + tabGap);
+            ctx.fill(tx, py + 45, tx + tabW, py + 65, i == tab ? 0xFF89643C : 0xFFC5A477);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(TABS[i]), tx + tabW / 2, py + 51,
+                    i == tab ? 0xFFFFFFFF : 0xFF533B27);
         }
-        List<Integer> rowList=rows();
-        if(!rowList.contains(selected))selected=rowList.isEmpty()?0:rowList.get(0);
-        int found=0;for(Entry e:ENTRIES)if(open(e))found++;
-        ctx.drawTextWithShadow(textRenderer,"ОТКРЫТО: "+found+"/"+ENTRIES.size(),x+18,y+83,0xFF80613B);
-        for(int i=0;i<rowList.size();i++){
-            int index=rowList.get(i),ry=y+104+i*25;
-            Entry e=ENTRIES.get(index);
-            if(index==selected)ctx.fill(x+14,ry-3,x+270,ry+18,0xFFCDB78E);
-            ctx.drawTextWithShadow(textRenderer,open(e)?e.title():"??? · Запись запечатана",
-                    x+21,ry+3,open(e)?0xFF523922:0xFF96866D);
+
+        List<Integer> rowList = rows();
+        if (!rowList.contains(selected)) selected = rowList.isEmpty() ? 0 : rowList.get(0);
+        int found = 0;
+        for (Entry entry : ENTRIES) if (open(entry)) found++;
+        drawPlain(ctx, "ОТКРЫТО: " + found + "/" + ENTRIES.size(), px + 16, py + 73, 0xFF80613B);
+
+        int rowTop = py + 91;
+        int rowH = Math.max(14, Math.min(29, (ph - 122) / 8));
+        for (int i = 0; i < rowList.size(); i++) {
+            int index = rowList.get(i);
+            Entry entry = ENTRIES.get(index);
+            int ry = rowTop + i * rowH;
+            if (index == selected) ctx.fill(px + 12, ry - 2, px + lw - 6, ry + rowH - 2, 0xFFCDB78E);
+            drawPlain(ctx, open(entry) ? entry.title() : "??? · Запись запечатана",
+                    px + 19, ry + 3, open(entry) ? 0xFF523922 : 0xFF96866D);
         }
-        Entry e=ENTRIES.get(selected);
-        int px=x+290;
-        ctx.drawTextWithShadow(textRenderer,open(e)?e.type():"НЕИЗВЕСТНАЯ ЗАПИСЬ",px,y+84,0xFF97703E);
-        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(open(e)?e.title():"Запечатанная страница"),
-                px+122,y+105,0xFF49321D);
-        ctx.fill(px,y+124,x+W-22,y+126,0xFFB49A70);
-        wrap(ctx,open(e)?e.description():"Эта страница пока закрыта. Продолжай исследовать мир и находить новые предметы.",
-                px,y+142,250,0xFF4F3A25,5);
-        if(open(e))wrap(ctx,e.details(),px,y+216,250,0xFF70502D,6);
-        if(page>0)ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("‹"),x+W/2-42,y+H-27,0xFF8A6A42);
-        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal((page+1)+"/"+pageCount()),x+W/2,y+H-27,0xFF8A6A42);
-        if(page+1<pageCount())ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("›"),x+W/2+42,y+H-27,0xFF8A6A42);
-        ctx.drawTextWithShadow(textRenderer,"ЗАПИСЬ "+(selected+1)+"/"+ENTRIES.size(),x+W-142,y+H-27,0xFF8A6A42);
-        ctx.drawTextWithShadow(textRenderer,"✕",x+W-24,y+13,0xFF54361D);
-        super.render(ctx,mx,my,delta);
-        ctx.getMatrices().pop();
+
+        Entry entry = ENTRIES.get(selected);
+        int dx = px + lw + 17;
+        int textWidth = pw - lw - 42;
+        drawPlain(ctx, open(entry) ? entry.type() : "НЕИЗВЕСТНАЯ ЗАПИСЬ", dx, py + 76, 0xFF97703E);
+        drawPlain(ctx, open(entry) ? entry.title() : "Запечатанная страница", dx, py + 94, 0xFF49321D);
+        ctx.fill(dx, py + 111, px + pw - 18, py + 113, 0xFFB49A70);
+
+        String description = open(entry) ? entry.description()
+                : "Эта страница пока закрыта. Продолжай исследовать мир и находить новые предметы.";
+        drawWrapped(ctx, description, dx, py + 127, textWidth, 0xFF4F3A25, Math.max(2, (ph - 165) / 13));
+        if (open(entry)) {
+            drawPlain(ctx, "ПОДРОБНОСТИ", dx, py + 184, 0xFF97703E);
+            drawWrapped(ctx, entry.details(), dx, py + 200, textWidth, 0xFF70502D, Math.max(2, (ph - 235) / 13));
+        }
+
+        int footerY = py + ph - 23;
+        if (page > 0) drawPlain(ctx, "‹ НАЗАД", px + pw / 2 - 66, footerY, 0xFF75502F);
+        drawPlain(ctx, "СТРАНИЦА " + (page + 1) + "/" + pageCount(), px + pw / 2 - 12, footerY, 0xFF8A6A42);
+        if (page + 1 < pageCount()) drawPlain(ctx, "ВПЕРЁД ›", px + pw / 2 + 72, footerY, 0xFF75502F);
+        drawPlain(ctx, "ESC · ЗАКРЫТЬ", px + pw - 100, footerY, 0xFF8A6A42);
+        super.render(ctx, mouseX, mouseY, delta);
     }
 
-    private void wrap(DrawContext ctx,String value,int x,int y,int maxWidth,int color,int maxLines){
-        String line="";int n=0;
-        for(String word:value.split(" ")){
-            String next=line.isEmpty()?word:line+" "+word;
-            if(textRenderer.getWidth(next)>maxWidth&&!line.isEmpty()){
-                ctx.drawTextWithShadow(textRenderer,line,x,y+n*12,color);n++;line=word;if(n>=maxLines)return;
-            }else line=next;
-        }
-        if(!line.isEmpty()&&n<maxLines)ctx.drawTextWithShadow(textRenderer,line,x,y+n*12,color);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX,double mouseY,int button){
-        if(button!=0)return super.mouseClicked(mouseX,mouseY,button);
-        float scale=uiScale();
-        double left=(width-W*scale)/2.0,top=(height-H*scale)/2.0;
-        double mx=(mouseX-left)/scale,my=(mouseY-top)/scale;
-        int x=0,y=0;
-        if(mx>=x+W-34&&my>=y+7&&my<=y+31){close();return true;}
-        for(int i=0;i<TABS.length;i++){
-            int tx=x+14+i*109;
-            if(mx>=tx&&mx<=tx+103&&my>=y+51&&my<=y+74){
-                tab=i;page=0;List<Integer> r=rows();if(!r.isEmpty())selected=r.get(0);return true;
+    private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int color, int maxLines) {
+        String line = "";
+        int lines = 0;
+        for (String word : value.split(" ")) {
+            String next = line.isEmpty() ? word : line + " " + word;
+            if (textRenderer.getWidth(next) > maxWidth && !line.isEmpty()) {
+                drawPlain(ctx, line, x, y + lines * 12, color);
+                lines++;
+                line = word;
+                if (lines >= maxLines) return;
+            } else {
+                line = next;
             }
         }
-        List<Integer> r=rows();
-        for(int i=0;i<r.size();i++){
-            int ry=y+101+i*25;
-            if(mx>=x+12&&mx<=x+272&&my>=ry&&my<=ry+22){selected=r.get(i);return true;}
-        }
-        if(my>=y+H-39&&my<=y+H-14){
-            if(mx>=x+W/2-62&&mx<=x+W/2-20&&page>0){page--;List<Integer> now=rows();if(!now.isEmpty())selected=now.get(0);return true;}
-            if(mx>=x+W/2+20&&mx<=x+W/2+62&&page+1<pageCount()){page++;List<Integer> now=rows();if(!now.isEmpty())selected=now.get(0);return true;}
-        }
-        return super.mouseClicked(mouseX,mouseY,button);
+        if (!line.isEmpty() && lines < maxLines) drawPlain(ctx, line, x, y + lines * 12, color);
     }
 
-    private record Entry(int tab,int bit,String title,String type,String description,String details){}
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        int px = left(), py = top(), pw = panelWidth(), lw = listWidth();
+        int tabGap = 3;
+        int tabW = (pw - 34 - tabGap * (TABS.length - 1)) / TABS.length;
+        for (int i = 0; i < TABS.length; i++) {
+            int tx = px + 16 + i * (tabW + tabGap);
+            if (mouseX >= tx && mouseX <= tx + tabW && mouseY >= py + 45 && mouseY <= py + 66) {
+                tab = i;
+                page = 0;
+                List<Integer> list = rows();
+                if (!list.isEmpty()) selected = list.get(0);
+                return true;
+            }
+        }
+        int rowTop = py + 91;
+        int rowH = Math.max(18, Math.min(29, (panelHeight() - 128) / 8));
+        List<Integer> list = rows();
+        for (int i = 0; i < list.size(); i++) {
+            int ry = rowTop + i * rowH;
+            if (mouseX >= px + 12 && mouseX <= px + lw - 6 && mouseY >= ry - 2 && mouseY <= ry + rowH - 2) {
+                selected = list.get(i);
+                return true;
+            }
+        }
+        int footerY = py + panelHeight() - 23;
+        if (mouseY >= footerY - 5 && mouseY <= footerY + 10) {
+            if (mouseX >= px + pw / 2 - 78 && mouseX <= px + pw / 2 - 20 && page > 0) {
+                page--;
+                List<Integer> next = rows();
+                if (!next.isEmpty()) selected = next.get(0);
+                return true;
+            }
+            if (mouseX >= px + pw / 2 + 64 && mouseX <= px + pw / 2 + 125 && page + 1 < pageCount()) {
+                page++;
+                List<Integer> next = rows();
+                if (!next.isEmpty()) selected = next.get(0);
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private record Entry(int tab, int bit, String title, String type, String description, String details) { }
 }
