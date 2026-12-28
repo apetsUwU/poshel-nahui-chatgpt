@@ -33,7 +33,7 @@ public class LegendsRebornMod implements ModInitializer {
 
     private static final List<Skill> SKILLS = List.of(
             new Skill("warrior_iron_skin", "warrior", "Iron Skin", StatusEffects.RESISTANCE, 0),
-            new Skill("warrior_heavy_blow", "warrior", "Heavy Blow", StatusEffects.STRENGTH, 0),
+            new Skill("warrior_heavy_blow", "warrior", "Heavy Focus", StatusEffects.STRENGTH, 0),
             new Skill("warrior_battle_focus", "warrior", "Battle Focus", StatusEffects.SPEED, 0),
             new Skill("archer_quick_step", "archer", "Quick Step", StatusEffects.SPEED, 0),
             new Skill("archer_eagle_vitality", "archer", "Eagle Vitality", StatusEffects.JUMP_BOOST, 0),
@@ -60,6 +60,9 @@ public class LegendsRebornMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LegendsItems.register();
+        LegendsEntities.registerAttributes();
+
         ServerPlayNetworking.registerGlobalReceiver(CAST_PACKET,
                 (server, player, handler, buf, responseSender) ->
                         server.execute(() -> {
@@ -124,7 +127,6 @@ public class LegendsRebornMod implements ModInitializer {
         }
     }
 
-    // Exactly one active ability per class. Cooldown uses overworld game ticks.
     private static final int ABILITY_COOLDOWN = 60 * 20;
 
     private static Ability abilityFor(String classId) {
@@ -293,7 +295,6 @@ public class LegendsRebornMod implements ModInitializer {
         return Command.SINGLE_SUCCESS;
     }
 
-    // XP is separate from vanilla experience. Levels are capped at 20.
     private static final int MAX_LEVEL = 20;
 
     private static int readNumberTag(ServerPlayerEntity player, String prefix, int fallback) {
@@ -362,7 +363,8 @@ public class LegendsRebornMod implements ModInitializer {
         source.sendFeedback(() -> Text.literal(
                 "LEGENDS: /legends choose <warrior|archer|mage|assassin|paladin|druid>; " +
                 "/legends skills; /legends points; /legends level; /legends ability; /legends cast; /legends invest <skill>; " +
-                "/legends respec <class> (один раз); /legends grantpoints <player> <amount>; /legends grantxp <player> <amount> (админ)."), false);
+                "/legends respec <class> (один раз); /legends grantpoints <player> <amount>; /legends grantxp <player> <amount> (админ). " +
+                "Forest Wisp: /summon legends_reborn_core:forest_wisp"), false);
         return Command.SINGLE_SUCCESS;
     }
 
