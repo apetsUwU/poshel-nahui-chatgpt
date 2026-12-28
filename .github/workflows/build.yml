@@ -24,7 +24,7 @@ jobs:
         run: gradle build --stacktrace
       - name: Read mod version
         id: mod-version
-        run: VERSION=$(awk -F"\'" \'$1 ~ /^version = / { print $2; exit }\' build.gradle); echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        run: VERSION=$(grep '^version = ' build.gradle | cut -d "'" -f2); echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: legends-reborn-core-${{ steps.mod-version.outputs.version }}
