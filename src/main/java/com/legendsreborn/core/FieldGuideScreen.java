@@ -2,6 +2,7 @@ package com.legendsreborn.core;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -65,6 +66,63 @@ public final class FieldGuideScreen extends Screen {
         ctx.drawText(textRenderer, Text.literal(value), x, y, color, false);
     }
 
+    /** The journal uses the real registered item models so every page shows the exact item it describes. */
+    private List<ItemStack> iconStacks(Entry entry) {
+        return switch (entry.title()) {
+            case "Путеводитель" -> List.of(new ItemStack(LegendsItems.FIELD_GUIDE));
+            case "Осколок руны" -> List.of(new ItemStack(LegendsItems.RUNE_SHARD));
+            case "Кристалл маны" -> List.of(new ItemStack(LegendsItems.MANA_CRYSTAL));
+            case "Эссенция чудовища" -> List.of(new ItemStack(LegendsItems.MONSTER_ESSENCE));
+            case "Талисман следопыта" -> List.of(new ItemStack(LegendsItems.WAYFINDER_CHARM));
+            case "Ягода огонька" -> List.of(new ItemStack(LegendsItems.WISP_BERRY));
+            case "Лечебный настой" -> List.of(new ItemStack(LegendsItems.HEALING_DRAUGHT));
+            case "Тоник маны" -> List.of(new ItemStack(LegendsItems.MANA_TONIC));
+            case "Эликсир хранителя" -> List.of(new ItemStack(LegendsItems.GUARDIAN_ELIXIR));
+            case "Лесной огонёк" -> List.of(new ItemStack(LegendsItems.FOREST_WISP_SPAWN_EGG));
+            case "Шесть путей", "Знаки классов" -> List.of(
+                    new ItemStack(LegendsItems.WARRIOR_SIGIL), new ItemStack(LegendsItems.ARCHER_SIGIL),
+                    new ItemStack(LegendsItems.MAGE_SIGIL), new ItemStack(LegendsItems.ASSASSIN_SIGIL),
+                    new ItemStack(LegendsItems.PALADIN_SIGIL), new ItemStack(LegendsItems.DRUID_SIGIL));
+            case "Печать перемены" -> List.of(new ItemStack(LegendsItems.CLASS_REFORGING_SIGIL));
+            case "Рунические инструменты" -> List.of(
+                    new ItemStack(LegendsItems.RUNIC_PICKAXE), new ItemStack(LegendsItems.RUNIC_SHOVEL));
+            case "Руническая броня" -> List.of(
+                    new ItemStack(LegendsItems.RUNIC_HELMET), new ItemStack(LegendsItems.RUNIC_CHESTPLATE),
+                    new ItemStack(LegendsItems.RUNIC_LEGGINGS), new ItemStack(LegendsItems.RUNIC_BOOTS));
+            default -> List.of();
+        };
+    }
+
+    private void drawItemScaled(DrawContext ctx, ItemStack stack, int x, int y, float scale) {
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x, y, 0.0F);
+        ctx.getMatrices().scale(scale, scale, 1.0F);
+        ctx.drawItem(stack, 0, 0);
+        ctx.getMatrices().pop();
+    }
+
+    private void drawEntryItems(DrawContext ctx, List<ItemStack> items, int x, int y, int size) {
+        if (items.isEmpty()) return;
+        if (items.size() == 1) {
+            drawItemScaled(ctx, items.get(0), x + (size - 48) / 2, y + (size - 48) / 2, 3.0F);
+            return;
+        }
+        int columns = items.size() > 4 ? 3 : 2;
+        float scale = items.size() > 4 ? 1.55F : 2.0F;
+        int cell = Math.round(16 * scale);
+        int gap = items.size() > 4 ? 4 : 7;
+        int rows = (items.size() + columns - 1) / columns;
+        int totalW = columns * cell + (columns - 1) * gap;
+        int totalH = rows * cell + (rows - 1) * gap;
+        int startX = x + (size - totalW) / 2;
+        int startY = y + (size - totalH) / 2;
+        for (int i = 0; i < items.size(); i++) {
+            int ix = startX + (i % columns) * (cell + gap);
+            int iy = startY + (i / columns) * (cell + gap);
+            drawItemScaled(ctx, items.get(i), ix, iy, scale);
+        }
+    }
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
@@ -110,16 +168,32 @@ public final class FieldGuideScreen extends Screen {
         Entry entry = ENTRIES.get(selected);
         int dx = px + lw + 17;
         int textWidth = pw - lw - 42;
+        List<ItemStack> pageItems = open(entry) ? iconStacks(entry) : List.of();
+        boolean showItemArt = !pageItems.isEmpty();
+        int artSize = 88;
+        int artX = px + pw - 19 - artSize;
+        int artY = py + 119;
+
         drawPlain(ctx, open(entry) ? entry.type() : "НЕИЗВЕСТНАЯ ЗАПИСЬ", dx, py + 76, 0xFF97703E);
         drawPlain(ctx, open(entry) ? entry.title() : "Запечатанная страница", dx, py + 94, 0xFF49321D);
         ctx.fill(dx, py + 111, px + pw - 18, py + 113, 0xFFB49A70);
 
+        if (showItemArt) {
+            ctx.fill(artX - 2, artY - 2, artX + artSize + 2, artY + artSize + 2, 0xFFB49A70);
+            ctx.fill(artX, artY, artX + artSize, artY + artSize, 0xFFE7D5B1);
+            ctx.fill(artX + 3, artY + 3, artX + artSize - 3, artY + artSize - 3, 0xFFF0E2C5);
+            drawEntryItems(ctx, pageItems, artX + 4, artY + 4, artSize - 8);
+        }
+
         String description = open(entry) ? entry.description()
                 : "Эта страница пока закрыта. Продолжай исследовать мир и находить новые предметы.";
-        drawWrapped(ctx, description, dx, py + 127, textWidth, 0xFF4F3A25, Math.max(2, (ph - 165) / 13));
+        int descriptionWidth = showItemArt ? Math.max(90, textWidth - artSize - 12) : textWidth;
+        drawWrapped(ctx, description, dx, py + 127, descriptionWidth, 0xFF4F3A25,
+                Math.max(2, showItemArt ? Math.min(5, (ph - 205) / 13) : (ph - 165) / 13));
         if (open(entry)) {
-            drawPlain(ctx, "ПОДРОБНОСТИ", dx, py + 184, 0xFF97703E);
-            drawWrapped(ctx, entry.details(), dx, py + 200, textWidth, 0xFF70502D, Math.max(2, (ph - 235) / 13));
+            drawPlain(ctx, "ПОДРОБНОСТИ", dx, py + 221, 0xFF97703E);
+            drawWrapped(ctx, entry.details(), dx, py + 238, textWidth, 0xFF70502D,
+                    Math.max(2, (ph - 275) / 13));
         }
 
         int footerY = py + ph - 23;
