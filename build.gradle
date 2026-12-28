@@ -21,7 +21,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.1.0'
+version = '1.1.1'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -558,30 +558,45 @@ tasks.register('generateLegendsTextures') {
             ImageIO.write(sheet,'png',new File(talentRoot,id+'.png'))
         }
 
-        // Natural stone block textures for the Ancient Grove ores, using a restrained Minecraft-like 16px palette.
+        // Vanilla-style ore textures: stone noise base plus irregular, connected mineral flecks.
+        // Keep the familiar iron-ore silhouette and pixel density; only the mineral palette differs.
         def blockRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/block').asFile
         blockRoot.mkdirs()
         ['ancient_heart_ore','moonstone_ore'].each { kind ->
             def image=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
             Random textureRandom=new Random(kind.hashCode())
             boolean moon=kind=='moonstone_ore'
+            int[][] stonePalette=moon
+                    ? [[91,94,99],[105,108,113],[119,121,125],[79,83,89]]
+                    : [[91,91,91],[105,105,105],[119,119,119],[79,79,79]]
+            int[][] orePalette=moon
+                    ? [[105,151,166],[126,180,193],[148,199,207],[83,126,145]]
+                    : [[139,83,55],[166,104,68],[190,127,82],[112,65,49]]
+            // Hand-shaped, uneven clusters echo the vanilla iron ore distribution.
+            def flecks=[
+                [2,2],[3,2],[2,3],[3,3],[4,3],
+                [9,1],[10,1],[11,1],[10,2],[11,2],[12,2],
+                [7,7],[8,7],[9,7],[8,8],[9,8],[10,8],[9,9],
+                [2,11],[3,11],[4,11],[3,12],[4,12],[5,12],[4,13],
+                [13,13],[14,13],[13,14]
+            ] as Set
             for(int y=0;y<16;y++) for(int x=0;x<16;x++) {
-                int noise=textureRandom.nextInt(19)-9
-                int r=(moon?83:71)+noise, g=(moon?91:77)+noise, b=(moon?99:84)+noise
-                if(x==0 || y==0) { r-=12; g-=12; b-=12 }
-                if(x==15 || y==15) { r-=16; g-=16; b-=16 }
-                if((x+y*3)%11==0) { r+=12; g+=12; b+=12 }
-                boolean ore=(x>=2 && x<=5 && y>=3 && y<=6)
-                        || (x>=9 && x<=13 && y>=2 && y<=4)
-                        || (x>=7 && x<=10 && y>=9 && y<=12)
-                        || (x>=2 && x<=4 && y>=12 && y<=14)
-                if(ore) {
-                    if(moon) { r=130+noise/2; g=197+noise/2; b=213+noise/2 }
-                    else { r=143+noise/2; g=88+noise/2; b=178+noise/2 }
-                    if((x+y)%3==0) { r=Math.min(255,r+23); g=Math.min(255,g+23); b=Math.min(255,b+23) }
+                int baseIndex=textureRandom.nextInt(100)<64?0:(textureRandom.nextInt(100)<68?1:(textureRandom.nextInt(100)<55?2:3))
+                int[] stone=stonePalette[baseIndex]
+                int r=stone[0],g=stone[1],bl=stone[2]
+                // Small deterministic mineral flecks, with dark edges and occasional lighter pixels.
+                if(flecks.contains([x,y])) {
+                    int oreIndex=((x*7+y*11+textureRandom.nextInt(5))%4)
+                    int[] ore=orePalette[oreIndex]
+                    r=ore[0];g=ore[1];bl=ore[2]
+                    if((x+y)%5==0) { r-=17;g-=17;bl-=17 }
                 }
-                r=Math.max(0,Math.min(255,r)); g=Math.max(0,Math.min(255,g)); b=Math.max(0,Math.min(255,b))
-                image.setRGB(x,y,(0xFF<<24)|(r<<16)|(g<<8)|b)
+                // Subtle stone grain outside the ore; no gradients, glow or geometric rectangles.
+                if(!flecks.contains([x,y]) && textureRandom.nextInt(13)==0) {
+                    r+=7;g+=7;bl+=7
+                }
+                r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));bl=Math.max(0,Math.min(255,bl))
+                image.setRGB(x,y,(0xFF<<24)|(r<<16)|(g<<8)|bl)
             }
             ImageIO.write(image,'png',new File(blockRoot,kind+'.png'))
         }
