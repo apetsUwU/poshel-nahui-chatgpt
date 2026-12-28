@@ -1,4 +1,4 @@
-# LEGENDS: Reborn Core 1.0.1
+# LEGENDS: Reborn Core 1.0.2
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
@@ -15,7 +15,7 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 - A parchment-style **Полевой журнал** with a closed illustrated **Бестиарий** cover shown first, then native-size text, clear pagination, discovery-gated entries and matching in-game item icons on relevant pages.
 - Four alchemy items: Monster Essence, Healing Draught, Mana Tonic and Guardian Elixir.
 - A starter runic gathering kit: **Руническая кирка** with a clearly double-ended pick head and **Руническая лопата** with a broad spade blade.
-- A full four-piece **Руническая броня** set using the classic Minecraft humanoid 64×32 UV layout, recoloured with one coherent steel palette, soft directional shading and a single restrained rune accent.
+- A full four-piece **Руническая броня** set using the classic Minecraft humanoid 64×32 UV layout, recoloured with one coherent steel palette, soft directional shading and a single restrained rune accent without a repeated grid pattern.
 - Original 256x256 inventory icons built from a crisp Minecraft-style pixel grid. The pickaxe has a centred straight handle and horizontal head; the shovel blade faces upward with its handle aligned to the socket. Item animations use 16 frames at 20 FPS with a subtle interpolated sheen.
 - One-time class respecialisation through the expensive Class Reforging Sigil (4 Netherite Ingots, 4 Echo Shards, 1 Nether Star).
 
@@ -47,7 +47,7 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
 2. Remove older LEGENDS JAR files from the instance's `mods` folder.
-3. Put `legends-reborn-core-1.0.1.jar` in the folder.
+3. Put `legends-reborn-core-1.0.2.jar` in the folder.
 4. Launch the Fabric profile.
 
 The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creature models, dungeons, equipment progression, additional dimensions and more unique enemies are future development work.
