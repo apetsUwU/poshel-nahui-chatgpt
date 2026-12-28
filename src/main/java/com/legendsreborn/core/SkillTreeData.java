@@ -19,7 +19,7 @@ final class SkillTreeData {
                     new Node("warrior_charge", "Стремительный натиск", "Скорость II", 5),
                     new Node("warrior_spring", "Стальная поступь", "Прыгучесть II", 10),
                     new Node("warrior_storm", "Буря клинков", "Скорость III", 15)
-            );,
+            );
             case "archer" -> List.of(
                     new Node("archer_quick_step", "Лёгкий шаг", "Скорость I", 1),
                     new Node("archer_falcon_stride", "Шаг сокола", "Скорость II", 5),
@@ -33,7 +33,7 @@ final class SkillTreeData {
                     new Node("archer_hunters_instinct", "Инстинкт охотника", "Удача II", 5),
                     new Node("archer_pathfinder", "Следопыт", "Ночное зрение", 10),
                     new Node("archer_stillwater", "Тихая вода", "Подводное дыхание", 15)
-            );,
+            );
             case "mage" -> List.of(
                     new Node("mage_arcane_guard", "Чародейская защита", "Сопротивление I", 1),
                     new Node("mage_prismatic_ward", "Призматический щит", "Сопротивление II", 5),
@@ -47,7 +47,7 @@ final class SkillTreeData {
                     new Node("mage_astral_focus", "Астральный фокус", "Ночное зрение", 5),
                     new Node("mage_gravity_bend", "Искажение гравитации", "Замедленное падение", 10),
                     new Node("mage_overcharge", "Перегрузка", "Доп. здоровье II", 15)
-            );,
+            );
             case "assassin" -> List.of(
                     new Node("assassin_swift_reflex", "Быстрые рефлексы", "Скорость II", 1),
                     new Node("assassin_shadowstep", "Шаг из тени", "Скорость III", 5),
@@ -61,7 +61,7 @@ final class SkillTreeData {
                     new Node("assassin_dark_hunger", "Тёмная жажда", "Регенерация II", 5),
                     new Node("assassin_veil", "Покров ночи", "Невидимость", 10),
                     new Node("assassin_blitz", "Молниеносный выпад", "Скорость III", 15)
-            );,
+            );
             case "paladin" -> List.of(
                     new Node("paladin_aegis", "Эгида", "Сопротивление I", 1),
                     new Node("paladin_bulwark", "Оплот", "Сопротивление II", 5),
@@ -75,7 +75,7 @@ final class SkillTreeData {
                     new Node("paladin_judgement", "Правосудие", "Сила II", 5),
                     new Node("paladin_hallowed_ground", "Святая земля", "Сопротивление II", 10),
                     new Node("paladin_martyr", "Мученик", "Регенерация III", 15)
-            );,
+            );
             case "druid" -> List.of(
                     new Node("druid_natures_boon", "Дар природы", "Регенерация I", 1),
                     new Node("druid_living_bark", "Живая кора", "Сопротивление I", 5),
