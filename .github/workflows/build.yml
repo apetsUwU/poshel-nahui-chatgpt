@@ -1,4 +1,8 @@
 name: Build LEGENDS Core
+concurrency:
+  group: legends-build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
