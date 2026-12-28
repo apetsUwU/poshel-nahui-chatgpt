@@ -1,6 +1,8 @@
 package com.legendsreborn.core;
 
 import net.minecraft.client.item.TooltipContext;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -16,6 +18,7 @@ public final class LoreItem extends Item {
         this.lore = lore;
     }
     @Override
+    @Environment(EnvType.CLIENT)
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
         for (String line : lore) tooltip.add(Text.literal("§7" + line));
     }
