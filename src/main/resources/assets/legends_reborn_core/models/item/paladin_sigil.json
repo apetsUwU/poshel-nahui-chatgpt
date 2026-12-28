@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "minecraft:item/golden_apple"
+    "layer0": "legends_reborn_core:item/paladin_sigil"
   }
 }
