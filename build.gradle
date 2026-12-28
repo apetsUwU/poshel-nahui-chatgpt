@@ -514,9 +514,9 @@ tasks.register('generateLegendsTextures') {
             'wayfarer_contract','smith_contract','moonleaf_tonic',
             'runic_pickaxe','runic_shovel','runic_helmet','runic_chestplate','runic_leggings','runic_boots'
         ]
-        // Repaint every custom item as a crisp Minecraft-style inventory sprite.
-        // Existing silhouettes are reduced to a 16x16 pixel grid, semi-transparent glow is removed,
-        // and colours are snapped to a compact palette so the icons read like vanilla item textures.
+        // Keep custom inventory sprites crisp while giving them a little more readable pixel detail.
+        // Existing silhouettes are rasterised to 32x32 (not smoothed), transparent glow is removed,
+        // and colours are snapped to a compact palette to preserve the vanilla pixel-art language.
         files.each { filename ->
             if (filename == 'runic_pickaxe' || filename == 'runic_shovel') {
                 String vanillaName = filename == 'runic_pickaxe' ? 'iron_pickaxe' : 'iron_shovel'
@@ -529,13 +529,13 @@ tasks.register('generateLegendsTextures') {
             } else {
                 BufferedImage source=drawIcon(filename)
                 if(source.width!=64 || source.height!=64) throw new GradleException("Invalid source icon size for " + filename)
-                BufferedImage sprite=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
+                BufferedImage sprite=new BufferedImage(32,32,BufferedImage.TYPE_INT_ARGB)
                 Graphics2D pixel=sprite.createGraphics()
                 pixel.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
                 pixel.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF)
-                pixel.drawImage(source,0,0,16,16,null)
+                pixel.drawImage(source,0,0,32,32,null)
                 pixel.dispose()
-                for(int py=0;py<16;py++) for(int px=0;px<16;px++) {
+                for(int py=0;py<32;py++) for(int px=0;px<32;px++) {
                     int argb=sprite.getRGB(px,py)
                     int alpha=(argb>>>24)&255
                     if(alpha<150) {
