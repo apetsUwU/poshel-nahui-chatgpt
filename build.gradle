@@ -73,7 +73,7 @@ tasks.register('generateLegendsTextures') {
         }
         def gem = { Graphics2D gg, int x, int y, int w, int h, Color c ->
             glow(gg, x+w/2.0, y+h/2.0, Math.max(w,h)*0.85f, new Color(c.red,c.green,c.blue,115))
-            Color dark = new Color(Math.max(0,c.red/3),Math.max(0,c.green/3),Math.max(0,c.blue/3),255)
+            Color dark = new Color(Math.max(0,c.red.intdiv(3)),Math.max(0,c.green.intdiv(3)),Math.max(0,c.blue.intdiv(3)),255)
             Color light = new Color(Math.min(255,c.red+70),Math.min(255,c.green+70),Math.min(255,c.blue+70),255)
             poly(gg, [[x+w/2,y],[x+w,y+h/3],[x+w*3/4,y+h],[x+w/4,y+h],[x,y+h/3]],
                     new GradientPaint(x,y,light,x+w,y+h,dark), new Color(17,18,31), 5f)
@@ -111,7 +111,7 @@ tasks.register('generateLegendsTextures') {
                     new GradientPaint(64,48,new Color(65,67,91),190,198,new Color(14,17,31)),
                     new Color(accent.red,accent.green,accent.blue,210),4f)
             poly(gg,[[128,48],[171,69],[181,118],[160,164],[128,190],[96,164],[75,118],[85,69]],
-                    new GradientPaint(78,55,accent,175,180,new Color(Math.max(0,accent.red/3),Math.max(0,accent.green/3),Math.max(0,accent.blue/3))),
+                    new GradientPaint(78,55,accent,175,180,new Color(Math.max(0,accent.red.intdiv(3)),Math.max(0,accent.green.intdiv(3)),Math.max(0,accent.blue.intdiv(3)))),
                     new Color(9,10,18),3f)
             if(kind=='warrior_sigil') {
                 line(gg,83,87,172,166,new Color(255,225,172),15f); line(gg,173,86,84,166,new Color(255,225,172),15f)
@@ -230,7 +230,7 @@ tasks.register('generateLegendsTextures') {
                 poly(g,[[128,20],[166,87],[128,209],[90,87]],
                     new GradientPaint(94,24,new Color(255,255,255),128,206,crystal),new Color(221,240,255),3f)
                 poly(g,[[128,20],[188,83],[166,87],[128,209]],
-                    new GradientPaint(128,20,new Color(235,247,255),188,120,new Color(crystal.red/2,crystal.green/2,crystal.blue/2)),null,1f)
+                    new GradientPaint(128,20,new Color(235,247,255),188,120,new Color(crystal.red.intdiv(2),crystal.green.intdiv(2),crystal.blue.intdiv(2))),null,1f)
                 poly(g,[[68,83],[90,87],[128,209],[85,191]],
                     new GradientPaint(68,83,crystal,128,209,new Color(20,35,75)),null,1f)
                 line(g,110,62,128,32,new Color(255,255,255,220),4f)
