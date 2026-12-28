@@ -44,6 +44,7 @@ def generatedTextureResources = layout.buildDirectory.dir('generated/legendsText
 sourceSets.main.resources.srcDir(generatedTextureResources)
 
 tasks.register('generateLegendsTextures') {
+    inputs.file(file('tools/vanilla_textures.properties'))
     outputs.dir(generatedTextureResources)
     doLast {
         def root = generatedTextureResources.get().dir('assets/legends_reborn_core/textures/item').asFile
