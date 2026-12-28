@@ -21,7 +21,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.0.0'
+version = '1.0.1'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -486,28 +486,24 @@ tasks.register('generateLegendsTextures') {
                     else { br=72; bg=92; bb=114 }                   // second leg
                 }
 
-                // One consistent light source from upper-left; no checkerboards or random speckles.
-                int light=(v<4?18:(v<9?9:(v>27?-17:(v>21?-8:0))))
-                if(u%16<=1) light+=8
-                if(u%16>=14) light-=12
+                // Soft directional shading, like vanilla iron: same steel material across each UV island.
+                int light=(v<5?14:(v<12?7:(v>26?-12:(v>21?-5:0))))
+                if(u<3 || u>60) light-=4
                 int r=Math.max(0,Math.min(255,br+light))
                 int g=Math.max(0,Math.min(255,bg+light))
-                int b=Math.max(0,Math.min(255,bb+light))
+                int bl=Math.max(0,Math.min(255,bb+light))
 
-                // Narrow dark seams and one-pixel steel highlights follow the cuboid panel edges.
-                boolean seam=(u%16==0 && v%8>0) || (v%8==0 && u%16>1)
-                if(seam) { r=34; g=46; b=62 }
-                boolean edgeLight=(u%16==1 && v%8>1) || (v%8==1 && u%16>2)
-                if(edgeLight) { r=Math.min(255,r+23); g=Math.min(255,g+24); b=Math.min(255,b+25) }
+                // Only the major UV panel borders are separated; avoid repeated grid seams.
+                boolean seam=(u==16 || u==40 || u==56 || v==16)
+                if(seam) { r=Math.max(0,r-23); g=Math.max(0,g-24); bl=Math.max(0,bl-25) }
+                boolean bevel=(u==15 || u==39 || u==55 || v==15)
+                if(bevel) { r=Math.min(255,r+13); g=Math.min(255,g+14); bl=Math.min(255,bl+15) }
 
-                // Restrained violet identity mark, limited to a small panel rather than scattered pixels.
+                // One small violet rune on the chest area, not scattered across the armor atlas.
                 if(layer==1 && u>=25 && u<=27 && v>=20 && v<=23) {
-                    r=116; g=73; b=166
+                    r=116; g=73; bl=166
                 }
-                if(layer==2 && u>=29 && u<=34 && v==17) {
-                    r=145; g=103; b=64
-                }
-                int color=(0xFF<<24)|(r<<16)|(g<<8)|b
+                int color=(0xFF<<24)|(r<<16)|(g<<8)|bl
                 base.setRGB(u,v,color)
             }
             def armor=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB)
