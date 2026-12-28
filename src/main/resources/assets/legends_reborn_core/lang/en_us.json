@@ -1,4 +1,17 @@
 {
   "key.legends_reborn_core.cast": "Cast ability",
-  "category.legends_reborn_core": "LEGENDS: Reborn"
+  "category.legends_reborn_core": "LEGENDS: Reborn",
+  "itemGroup.legends_reborn_core.adventurers": "LEGENDS: Reborn",
+  "item.legends_reborn_core.rune_shard": "Rune Shard",
+  "item.legends_reborn_core.mana_crystal": "Mana Crystal",
+  "item.legends_reborn_core.wayfinder_charm": "Wayfinder Charm",
+  "item.legends_reborn_core.wisp_berry": "Wisp Berry",
+  "item.legends_reborn_core.warrior_sigil": "Warrior Sigil",
+  "item.legends_reborn_core.archer_sigil": "Archer Sigil",
+  "item.legends_reborn_core.mage_sigil": "Mage Sigil",
+  "item.legends_reborn_core.assassin_sigil": "Assassin Sigil",
+  "item.legends_reborn_core.paladin_sigil": "Paladin Sigil",
+  "item.legends_reborn_core.druid_sigil": "Druid Sigil",
+  "item.legends_reborn_core.forest_wisp_spawn_egg": "Forest Wisp Spawn Egg",
+  "entity.legends_reborn_core.forest_wisp": "Forest Wisp"
 }
