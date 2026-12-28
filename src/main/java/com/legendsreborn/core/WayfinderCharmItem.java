@@ -1,6 +1,8 @@
 package com.legendsreborn.core;
 
 import net.minecraft.client.item.TooltipContext;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,6 +22,7 @@ public class WayfinderCharmItem extends Item {
     }
 
     @Override
+    @Environment(EnvType.CLIENT)
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
         tooltip.add(Text.literal("§7ПКМ: ночное зрение на 45 сек."));
         tooltip.add(Text.literal("§7и скорость на 12 сек. Расходуется."));
