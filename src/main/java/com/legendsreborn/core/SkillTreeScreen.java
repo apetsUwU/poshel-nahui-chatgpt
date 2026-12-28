@@ -150,7 +150,7 @@ public final class SkillTreeScreen extends Screen {
             int iy = ny + (cardHeight - iconSize) / 2;
             int frame = (int) ((System.currentTimeMillis() / 50L) % 12L);
             Identifier icon = new Identifier(LegendsRebornMod.MOD_ID, "textures/gui/talents/" + node.icon() + ".png");
-            ctx.drawTexture(icon, ix, iy, 0, frame * 16, iconSize, iconSize, 16, 64);
+            ctx.drawTexture(icon, ix, iy, 0, frame * 16, iconSize, iconSize, 16, 192);
 
             int tx = ix + iconSize + 9;
             int nameY = ny + (cardHeight < 28 ? 2 : 7);
