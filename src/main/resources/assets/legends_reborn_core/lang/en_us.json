@@ -26,5 +26,15 @@
   "item.legends_reborn_core.runic_helmet": "Runic Helmet",
   "item.legends_reborn_core.runic_chestplate": "Runic Chestplate",
   "item.legends_reborn_core.runic_leggings": "Runic Leggings",
-  "item.legends_reborn_core.runic_boots": "Runic Boots"
+  "item.legends_reborn_core.runic_boots": "Runic Boots",
+  "item.legends_reborn_core.ancient_heart_fragment": "Ancient Heart Fragment",
+  "item.legends_reborn_core.moonstone_fragment": "Moonstone",
+  "item.legends_reborn_core.grove_fiber": "Grove Fiber",
+  "item.legends_reborn_core.moonleaf": "Moonleaf",
+  "item.legends_reborn_core.grove_sigil": "Ancient Grove Sigil",
+  "item.legends_reborn_core.wayfarer_contract": "Cartographer Contract",
+  "item.legends_reborn_core.smith_contract": "Smith Contract",
+  "item.legends_reborn_core.moonleaf_tonic": "Moonleaf Tonic",
+  "block.legends_reborn_core.ancient_heart_ore": "Ancient Heart Ore",
+  "block.legends_reborn_core.moonstone_ore": "Moonstone Ore"
 }

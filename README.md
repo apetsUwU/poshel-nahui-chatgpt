@@ -1,4 +1,4 @@
-# LEGENDS: Reborn Core 1.0.2
+# LEGENDS: Reborn Core 1.1.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
@@ -47,7 +47,17 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
 2. Remove older LEGENDS JAR files from the instance's `mods` folder.
-3. Put `legends-reborn-core-1.0.2.jar` in the folder.
+3. Put `legends-reborn-core-1.1.0.jar` in the folder.
 4. Launch the Fabric profile.
 
 The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creature models, dungeons, equipment progression, additional dimensions and more unique enemies are future development work.
+
+
+## Ancient Grove content update (1.1.0)
+
+- A separate **Ancient Grove** dimension with its own moss-green forest biome, vanilla forest vegetation and naturally spawning Forest Wisps.
+- Two mineable ores in the new dimension: **Ancient Heart Ore** and **Moonstone Ore**, each with its own block texture, loot and item drop.
+- Eight new items: Ancient Heart Fragment, Moonstone Fragment, Grove Fiber, Moonleaf, Grove Sigil, Wayfarer Contract, Smith Contract and Moonleaf Tonic.
+- Two recruitable vanilla-model traders: **Lior the Cartographer** and **Brom the Runic Smith**, each with their own profession and trade offers.
+- The Grove Sigil is crafted from vanilla materials, so access to the new dimension does not depend on resources found inside it.
+- New crafting recipes and illustrated Field Journal entries for the dimension, ores, resources and traders.

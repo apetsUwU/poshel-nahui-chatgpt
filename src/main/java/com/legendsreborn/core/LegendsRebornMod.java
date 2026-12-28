@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -137,6 +138,7 @@ public class LegendsRebornMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LegendsBlocks.register();
         LegendsItems.register();
         LegendsEntities.registerAttributes();
 
@@ -252,6 +254,19 @@ public class LegendsRebornMod implements ModInitializer {
             if (hasItem(player, LegendsItems.RUNIC_PICKAXE) || hasItem(player, LegendsItems.RUNIC_SHOVEL)) discover(player, 4096);
             if (hasItem(player, LegendsItems.RUNIC_HELMET) || hasItem(player, LegendsItems.RUNIC_CHESTPLATE)
                     || hasItem(player, LegendsItems.RUNIC_LEGGINGS) || hasItem(player, LegendsItems.RUNIC_BOOTS)) discover(player, 8192);
+            if (hasItem(player, LegendsItems.GROVE_SIGIL)) discover(player, 16384);
+            if (hasItem(player, LegendsItems.ANCIENT_HEART_FRAGMENT) || hasItem(player, LegendsItems.ANCIENT_HEART_ORE_ITEM)) discover(player, 32768);
+            if (hasItem(player, LegendsItems.MOONSTONE_FRAGMENT) || hasItem(player, LegendsItems.MOONSTONE_ORE_ITEM)) discover(player, 65536);
+            if (hasItem(player, LegendsItems.GROVE_FIBER) || hasItem(player, LegendsItems.MOONLEAF)) discover(player, 131072);
+            if (hasItem(player, LegendsItems.MOONLEAF_TONIC)) discover(player, 1048576);
+            if (hasItem(player, LegendsItems.WAYFARER_CONTRACT) || !player.getWorld().getEntitiesByClass(
+                    VillagerEntity.class, player.getBoundingBox().expand(24),
+                    villager -> villager.getCustomName() != null
+                            && villager.getCustomName().getString().contains("Лиор")).isEmpty()) discover(player, 262144);
+            if (hasItem(player, LegendsItems.SMITH_CONTRACT) || !player.getWorld().getEntitiesByClass(
+                    VillagerEntity.class, player.getBoundingBox().expand(24),
+                    villager -> villager.getCustomName() != null
+                            && villager.getCustomName().getString().contains("Бром")).isEmpty()) discover(player, 524288);
             if (!player.getWorld().getEntitiesByType(LegendsEntities.FOREST_WISP,
                     player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 32);
             for (Skill skill : SKILLS) {

@@ -26,5 +26,15 @@
   "item.legends_reborn_core.runic_helmet": "Рунический шлем",
   "item.legends_reborn_core.runic_chestplate": "Руническая кираса",
   "item.legends_reborn_core.runic_leggings": "Рунические поножи",
-  "item.legends_reborn_core.runic_boots": "Рунические ботинки"
+  "item.legends_reborn_core.runic_boots": "Рунические ботинки",
+  "item.legends_reborn_core.ancient_heart_fragment": "Осколок древнего сердца",
+  "item.legends_reborn_core.moonstone_fragment": "Лунный камень",
+  "item.legends_reborn_core.grove_fiber": "Волокно чащи",
+  "item.legends_reborn_core.moonleaf": "Лист лунника",
+  "item.legends_reborn_core.grove_sigil": "Знак Древней чащи",
+  "item.legends_reborn_core.wayfarer_contract": "Контракт картографа",
+  "item.legends_reborn_core.smith_contract": "Контракт кузнеца",
+  "item.legends_reborn_core.moonleaf_tonic": "Настой лунника",
+  "block.legends_reborn_core.ancient_heart_ore": "Руда древнего сердца",
+  "block.legends_reborn_core.moonstone_ore": "Лунная руда"
 }

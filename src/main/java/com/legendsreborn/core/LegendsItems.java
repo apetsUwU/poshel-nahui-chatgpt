@@ -3,6 +3,7 @@ package com.legendsreborn.core;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.FoodComponent;
 import net.minecraft.item.Item;
+import net.minecraft.item.BlockItem;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -53,6 +54,31 @@ public final class LegendsItems {
                     new String[]{"Крепкий настой защитной алхимии.", "ПКМ: временная защита и дополнительные сердца."},
                     new AdventurerConsumableItem.Boost(StatusEffects.RESISTANCE, 20, 0, "Сопротивление I"),
                     new AdventurerConsumableItem.Boost(StatusEffects.ABSORPTION, 15, 0, "Поглощение I")));
+
+    public static final Item ANCIENT_HEART_FRAGMENT = register("ancient_heart_fragment",
+            new LoreItem(new Item.Settings(), "Осколок ядра Древней чащи.", "Добывается из Древней руды сердца в новом измерении."));
+    public static final Item MOONSTONE_FRAGMENT = register("moonstone_fragment",
+            new LoreItem(new Item.Settings(), "Холодный лунный минерал.", "Редкая руда глубин Древней чащи."));
+    public static final Item GROVE_FIBER = register("grove_fiber",
+            new LoreItem(new Item.Settings(), "Прочная волокнистая нить.", "Материал для алхимии и снаряжения; его продаёт картограф Лиор."));
+    public static final Item MOONLEAF = register("moonleaf",
+            new LoreItem(new Item.Settings(), "Лист ночного растения.", "Алхимический ингредиент, который можно купить у Лиора."));
+    public static final Item GROVE_SIGIL = register("grove_sigil",
+            new GroveSigilItem(new Item.Settings().maxCount(1)));
+    public static final Item WAYFARER_CONTRACT = register("wayfarer_contract",
+            new MerchantContractItem(new Item.Settings().maxCount(1), false));
+    public static final Item SMITH_CONTRACT = register("smith_contract",
+            new MerchantContractItem(new Item.Settings().maxCount(1), true));
+    public static final Item MOONLEAF_TONIC = register("moonleaf_tonic",
+            new AdventurerConsumableItem(new Item.Settings().maxCount(8), 0.0F,
+                    new String[]{"Настой из листа лунника и волокна чащи.", "ПКМ: ночное зрение и восстановление."},
+                    new AdventurerConsumableItem.Boost(StatusEffects.NIGHT_VISION, 90, 0, "Ночное зрение"),
+                    new AdventurerConsumableItem.Boost(StatusEffects.REGENERATION, 12, 0, "Регенерация I")));
+
+    public static final Item ANCIENT_HEART_ORE_ITEM = register("ancient_heart_ore",
+            new BlockItem(LegendsBlocks.ANCIENT_HEART_ORE, new Item.Settings()));
+    public static final Item MOONSTONE_ORE_ITEM = register("moonstone_ore",
+            new BlockItem(LegendsBlocks.MOONSTONE_ORE, new Item.Settings()));
 
     public static final Item RUNIC_PICKAXE = register("runic_pickaxe",
             new PickaxeItem(RunicToolMaterial.INSTANCE, 1, -2.8F, new Item.Settings()));
@@ -106,6 +132,16 @@ public final class LegendsItems {
                             entries.add(HEALING_DRAUGHT);
                             entries.add(MANA_TONIC);
                             entries.add(GUARDIAN_ELIXIR);
+                            entries.add(ANCIENT_HEART_FRAGMENT);
+                            entries.add(MOONSTONE_FRAGMENT);
+                            entries.add(GROVE_FIBER);
+                            entries.add(MOONLEAF);
+                            entries.add(GROVE_SIGIL);
+                            entries.add(WAYFARER_CONTRACT);
+                            entries.add(SMITH_CONTRACT);
+                            entries.add(MOONLEAF_TONIC);
+                            entries.add(ANCIENT_HEART_ORE_ITEM);
+                            entries.add(MOONSTONE_ORE_ITEM);
                             entries.add(RUNIC_PICKAXE);
                             entries.add(RUNIC_SHOVEL);
                             entries.add(RUNIC_HELMET);
