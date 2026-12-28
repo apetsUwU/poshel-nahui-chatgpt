@@ -196,7 +196,7 @@ tasks.register('generateLegendsTextures') {
                         rect(15,9,17,21,p[4]);rect(10,17,22,19,p[4]);rect(14,21,18,24,p[1])
                         px(15,7,p[4]);px(16,6,p[4]);px(17,7,p[4])
                     } else if(kind=='archer') {
-                        for(int yy=8;yy<=23;yy++) { int dx=(yy-15)/2;px(10+dx,yy,p[4]);px(22-dx,yy,p[4]); }
+                        for(int yy=8;yy<=23;yy++) { int dx=(yy-15).intdiv(2);px(10+dx,yy,p[4]);px(22-dx,yy,p[4]); }
                         for(int i=0;i<11;i++) px(11+i,10+i,p[3])
                     } else if(kind=='mage') {
                         for(int i=0;i<10;i++){px(16,7+i,p[4]);px(16,17+i,p[4]);px(6+i,16,p[4]);px(16+i,16,p[4]);}
@@ -297,7 +297,7 @@ tasks.register('generateLegendsTextures') {
                     for(int k=0;k<7;k++) { put(8-k,5+k,palette[2]); put(8+k,5+k,palette[2]); }
                     put(8,4,palette[2]);put(8,12,palette[2])
                 } else if(glyph==3) {
-                    for(int k=0;k<6;k++) { put(8,4+k,palette[2]); put(8+k/2,5+k,palette[2]); }
+                    for(int k=0;k<6;k++) { put(8,4+k,palette[2]); put(8+k.intdiv(2),5+k,palette[2]); }
                     put(6,6,palette[2]);put(10,6,palette[2])
                 } else if(glyph==4) {
                     for(int k=0;k<8;k++) { put(4+k,8,palette[2]); put(8,4+k,palette[2]); }
