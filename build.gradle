@@ -7,7 +7,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '0.7.0'
+version = '0.8.0'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -23,7 +23,7 @@ dependencies {
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
 }
 
-// Original 32x32 pixel-art item textures, generated into the mod resources at build time.
+// High-detail 256x256 fantasy inventory icons, generated with layered metal, enamel, leather and light.
 def generatedTextureResources = layout.buildDirectory.dir('generated/legendsTextures')
 sourceSets.main.resources.srcDir(generatedTextureResources)
 
@@ -32,227 +32,320 @@ tasks.register('generateLegendsTextures') {
     doLast {
         def root = generatedTextureResources.get().dir('assets/legends_reborn_core/textures/item').asFile
         root.mkdirs()
-        def palettes = [
-            guide:   [0x281A28,0x70462C,0xD2AD6F,0xF3E4BD,0xFFF8E8],
-            rune:    [0x251A4C,0x59449B,0x8B76D8,0xC8BCFF,0xF5F0FF],
-            mana:    [0x102F4A,0x176C91,0x35B8D1,0x9AF4F0,0xE2FFFF],
-            charm:   [0x4B2D18,0x8B5C25,0xC68A36,0xF4C968,0xFFF0B0],
-            berry:   [0x284B29,0x6C9C38,0xA52F70,0xE95B9A,0xFFD4E8],
-            warrior: [0x321C24,0x762F2B,0xB94C3D,0xF0B45C,0xFFE2A0],
-            archer:  [0x203D2A,0x315B35,0x5D9A4D,0xB6D66E,0xE9F6B5],
-            mage:    [0x29214C,0x453A91,0x7667D8,0xB7A9FF,0xF0EAFF],
-            assassin:[0x171925,0x292B3B,0x555A78,0xA3A8C8,0xE8E9F5],
-            paladin: [0x4D3C1B,0x8B6A25,0xD5B34C,0xFFF0A3,0xFFFFFF],
-            druid:   [0x1D3D2B,0x315D3B,0x4E9860,0xA8D98A,0xE9FFD3],
-            reforge: [0x21133E,0x4D2B83,0x8656D4,0xD4A8FF,0xFFF0C9],
-            essence: [0x20172C,0x54336F,0x9160B2,0xC99BE8,0xF5DFFF],
-            healing: [0x46202D,0x8B3852,0xD75B75,0xF4A4A9,0xFFE4CF],
-            mana_tonic: [0x12334B,0x236D93,0x42BBD0,0x9DECF0,0xE2FFFF],
-            guardian: [0x293A2A,0x557A45,0x9FB65B,0xE5D27A,0xFFF2C0],
-            runic: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
-            pickaxe: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
-            shovel: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
-            helmet: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
-            chestplate: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
-            leggings: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB],
-            boots: [0x14202B,0x31475C,0x627E94,0xA9C3D0,0xF5E9BB]
-        ]
-        def files = [
-            field_guide:'guide', rune_shard:'rune', mana_crystal:'mana',
-            wayfinder_charm:'charm', wisp_berry:'berry',
-            warrior_sigil:'warrior', archer_sigil:'archer', mage_sigil:'mage',
-            assassin_sigil:'assassin', paladin_sigil:'paladin', druid_sigil:'druid',
-            class_reforming_sigil:'reforge',
-            monster_essence:'essence', healing_draught:'healing',
-            mana_tonic:'mana_tonic', guardian_elixir:'guardian',
-            runic_pickaxe:'pickaxe', runic_shovel:'shovel',
-            runic_helmet:'helmet', runic_chestplate:'chestplate',
-            runic_leggings:'leggings', runic_boots:'boots'
-        ]
-        files.each { filename, kind ->
-            def image = new BufferedImage(32,32,BufferedImage.TYPE_INT_ARGB)
-            def p = palettes[kind].collect { new Color((int)it) }
-            def px = { int x,int y,Color c ->
-                if(x>=0&&x<32&&y>=0&&y<32) image.setRGB(x,y,c.getRGB())
+
+        def glow = { Graphics2D gg, double cx, double cy, float radius, Color c ->
+            Color mid = new Color(c.red, c.green, c.blue, Math.max(0, (int)(c.alpha * 0.32)))
+            Color clear = new Color(c.red, c.green, c.blue, 0)
+            gg.setPaint(new RadialGradientPaint(new Point2D.Double(cx, cy), radius,
+                    [0.0f, 0.48f, 1.0f] as float[], [c, mid, clear] as Color[]))
+            gg.fill(new Ellipse2D.Double(cx-radius, cy-radius, radius*2, radius*2))
+        }
+        def poly = { Graphics2D gg, List points, Paint paint, Color outline, float width ->
+            Path2D.Double p = new Path2D.Double()
+            p.moveTo((double)points[0][0], (double)points[0][1])
+            for (int i=1; i<points.size(); i++) p.lineTo((double)points[i][0], (double)points[i][1])
+            p.closePath()
+            gg.setPaint(paint); gg.fill(p)
+            if (outline != null) {
+                gg.setColor(outline)
+                gg.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND))
+                gg.draw(p)
             }
-            def rect = { int x1,int y1,int x2,int y2,Color c ->
-                for(int yy=y1;yy<=y2;yy++) for(int xx=x1;xx<=x2;xx++) px(xx,yy,c)
+        }
+        def line = { Graphics2D gg, float x1, float y1, float x2, float y2, Color c, float width ->
+            gg.setColor(c)
+            gg.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND))
+            gg.draw(new Line2D.Float(x1,y1,x2,y2))
+        }
+        def gem = { Graphics2D gg, int x, int y, int w, int h, Color c ->
+            glow(gg, x+w/2.0, y+h/2.0, Math.max(w,h)*0.85f, new Color(c.red,c.green,c.blue,115))
+            Color dark = new Color(Math.max(0,c.red/3),Math.max(0,c.green/3),Math.max(0,c.blue/3),255)
+            Color light = new Color(Math.min(255,c.red+70),Math.min(255,c.green+70),Math.min(255,c.blue+70),255)
+            poly(gg, [[x+w/2,y],[x+w,y+h/3],[x+w*3/4,y+h],[x+w/4,y+h],[x,y+h/3]],
+                    new GradientPaint(x,y,light,x+w,y+h,dark), new Color(17,18,31), 5f)
+            poly(gg, [[x+w/2,y+5],[x+w-7,y+h/3],[x+w/2,y+h/2],[x+7,y+h/3]],
+                    new GradientPaint(x,y,light,x+w/2,y+h/2,c), null, 1f)
+            poly(gg, [[x+7,y+h/3],[x+w/2,y+h/2],[x+w/4,y+h-7]],
+                    new GradientPaint(x,y,c,x+w/2,y+h,dark), null, 1f)
+            poly(gg, [[x+w-7,y+h/3],[x+w/2,y+h/2],[x+w*3/4,y+h-7]],
+                    new GradientPaint(x+w,y,c,x+w/2,y+h,dark), null, 1f)
+            line(gg,x+w/2f,y+7,x+w/2f,y+h/2f,light,2.4f)
+        }
+        def shaft = { Graphics2D gg, float x1,float y1,float x2,float y2 ->
+            line(gg,x1+3,y1+4,x2+3,y2+4,new Color(12,10,14,190),25f)
+            line(gg,x1,y1,x2,y2,new Color(55,34,25),20f)
+            line(gg,x1,y1,x2,y2,new Color(126,77,43),13f)
+            line(gg,x1-2,y1-1,x2-2,y2-1,new Color(205,145,82),3f)
+            for(int i=0;i<4;i++) {
+                float t=0.18f+i*0.18f
+                float xx=x1+(x2-x1)*t, yy=y1+(y2-y1)*t
+                line(gg,xx-5,yy+7,xx+5,yy-7,new Color(37,25,24),2.5f)
             }
-            if(kind=='guide') {
-                rect(4,3,28,29,p[0]); rect(5,4,26,28,p[1]); rect(9,5,27,26,p[3])
-                rect(8,5,10,26,p[2]); rect(11,7,25,8,p[4]); rect(12,12,23,13,p[2])
-                rect(12,16,23,17,p[2]); rect(12,20,21,21,p[2])
-                rect(5,3,8,4,p[2]); rect(25,27,28,29,p[0]); rect(26,26,28,27,p[2])
-                for(int yy=7;yy<=24;yy+=3) px(7,yy,p[4])
-                rect(3,8,4,24,p[0]); rect(6,7,7,25,p[2])
-            } else if(kind=='charm'||kind=='reforge') {
-                for(int yy=2;yy<30;yy++) for(int xx=2;xx<30;xx++) {
-                    int dx=xx-16,dy=yy-16,dist=dx*dx+dy*dy
-                    if(kind=='charm'&&dist>=100&&dist<=190) px(xx,yy,p[2])
-                    if(kind=='reforge'&&dist>=115&&dist<=220) px(xx,yy,p[1])
+        }
+        def drawBadge = { Graphics2D gg, String kind ->
+            Color accent = new Color(128,214,133)
+            if(kind=='warrior_sigil') accent=new Color(224,103,73)
+            else if(kind=='archer_sigil') accent=new Color(136,211,113)
+            else if(kind=='mage_sigil') accent=new Color(157,133,255)
+            else if(kind=='assassin_sigil') accent=new Color(153,177,218)
+            else if(kind=='paladin_sigil') accent=new Color(255,211,102)
+            glow(gg,128,124,112f,new Color(accent.red,accent.green,accent.blue,115))
+            poly(gg,[[128,22],[193,52],[210,119],[190,183],[128,231],[66,183],[46,119],[63,52]],
+                    new GradientPaint(48,38,new Color(234,221,193),205,220,new Color(49,42,61)),
+                    new Color(13,13,22),8f)
+            poly(gg,[[128,34],[181,59],[194,118],[176,174],[128,211],[80,174],[62,118],[76,59]],
+                    new GradientPaint(64,48,new Color(65,67,91),190,198,new Color(14,17,31)),
+                    new Color(accent.red,accent.green,accent.blue,210),4f)
+            poly(gg,[[128,48],[171,69],[181,118],[160,164],[128,190],[96,164],[75,118],[85,69]],
+                    new GradientPaint(78,55,accent,175,180,new Color(Math.max(0,accent.red/3),Math.max(0,accent.green/3),Math.max(0,accent.blue/3))),
+                    new Color(9,10,18),3f)
+            if(kind=='warrior_sigil') {
+                line(gg,83,87,172,166,new Color(255,225,172),15f); line(gg,173,86,84,166,new Color(255,225,172),15f)
+                line(gg,83,87,172,166,new Color(112,42,41),6f); line(gg,173,86,84,166,new Color(112,42,41),6f)
+                gem(gg,108,102,40,52,accent)
+            } else if(kind=='archer_sigil') {
+                gg.setColor(new Color(231,239,197)); gg.setStroke(new BasicStroke(9f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND))
+                gg.draw(new Arc2D.Float(67,61,122,142,285,150,Arc2D.OPEN))
+                line(gg,166,63,166,190,new Color(225,237,192),4f)
+                poly(gg,[[166,64],[154,89],[178,89]],new GradientPaint(155,64,new Color(255,245,194),177,89,accent),new Color(28,40,34),2f)
+                line(gg,92,169,163,92,new Color(247,220,155),7f)
+                poly(gg,[[163,92],[151,98],[162,108],[172,96]],new GradientPaint(151,92,new Color(255,245,207),172,108,accent),new Color(34,37,29),2f)
+            } else if(kind=='mage_sigil') {
+                for(int i=0;i<8;i++) {
+                    double a=Math.PI*2*i/8
+                    int sx=128+(int)(51*Math.cos(a)), sy=121+(int)(51*Math.sin(a))
+                    line(gg,128,121,sx,sy,new Color(226,214,255),7f)
                 }
-                for(int yy=6;yy<=26;yy++) {
-                    int half=yy<=16?yy-5:27-yy
-                    for(int xx=16-half;xx<=16+half;xx++) px(xx,yy,kind=='reforge'?p[2]:p[3])
-                }
-                for(int yy=9;yy<=23;yy++) for(int xx=9;xx<=23;xx++) {
-                    int dx=xx-16,dy=yy-16
-                    if(Math.abs(dx)+Math.abs(dy)<=8) px(xx,yy,p[4])
-                }
-                px(14,13,p[4]);px(15,12,p[4]);px(16,11,p[4])
-                px(17,17,p[2]);px(18,18,p[1])
-                rect(14,1,17,5,p[1]);rect(13,2,18,3,p[3])
-            } else if(kind=='berry') {
-                rect(9,5,22,9,p[0]);rect(6,9,25,22,p[0]);rect(9,22,22,27,p[0])
-                for(int yy=7;yy<=25;yy++) for(int xx=6;xx<=25;xx++) {
-                    int dx=xx-16,dy=yy-16
-                    if(dx*dx+dy*dy<=105) px(xx,yy,p[2])
-                }
-                rect(9,5,15,9,p[1]);rect(15,3,21,7,p[1]);rect(13,7,18,11,p[3])
-                px(10,11,p[4]);px(12,14,p[4]);px(20,16,p[3]);px(17,21,p[1])
-                px(14,18,p[1]);px(21,12,p[4]);px(8,17,p[3]);px(18,24,p[1])
-            } else if(['healing','mana_tonic','guardian'].contains(kind)) {
-                // A glass alchemy vial with coloured liquid, stopper, reflections and a distinct rune.
-                rect(13,2,18,5,p[1]);rect(12,3,19,4,p[3])
-                rect(12,6,19,9,p[0]);rect(10,9,21,12,p[0])
-                rect(8,12,23,25,p[0]);rect(9,12,22,25,p[1])
-                rect(10,13,21,24,p[2]);rect(11,17,20,23,p[1])
-                rect(10,14,11,22,p[4]);px(12,13,p[4]);px(20,14,p[3])
-                rect(13,18,18,19,p[3]);px(15,17,p[4]);px(16,20,p[4])
-                if(kind=='healing') {
-                    rect(15,14,16,22,p[4]);rect(12,17,19,18,p[4])
-                    px(13,16,p[3]);px(18,19,p[3])
-                } else if(kind=='mana_tonic') {
-                    for(int yy=14;yy<=22;yy+=2) { px(13,yy,p[4]);px(18,yy,p[3]); }
-                    rect(14,15,17,15,p[4]);rect(14,21,17,21,p[4])
-                } else {
-                    rect(14,14,17,22,p[4]);rect(11,17,20,19,p[4])
-                    px(13,15,p[3]);px(18,21,p[3])
-                }
-                rect(11,25,20,27,p[0]);rect(13,27,18,28,p[1])
-            } else if(kind=='essence') {
-                // A floating condensed soul with a bright core and drifting sparks.
-                for(int yy=5;yy<=26;yy++) for(int xx=5;xx<=26;xx++) {
-                    int dx=xx-16,dy=yy-16,dist=dx*dx+dy*dy
-                    if(dist<=112) px(xx,yy,p[1])
-                    if(dist<=68) px(xx,yy,p[2])
-                    if(dist<=25) px(xx,yy,p[4])
-                }
-                px(11,8,p[3]);px(12,7,p[4]);px(20,10,p[3]);px(22,12,p[4])
-                px(8,17,p[3]);px(7,18,p[4]);px(23,20,p[3]);px(22,22,p[4])
-                rect(14,1,17,4,p[3]);rect(2,13,4,16,p[2]);rect(27,8,29,11,p[3])
-                px(16,28,p[4]);px(25,25,p[4]);px(5,25,p[3])
-            } else if(['pickaxe','shovel','helmet','chestplate','leggings','boots'].contains(kind)) {
-                // Compact runic gathering tools and a complete steel-and-rune armour set.
-                if(kind=='pickaxe') {
-                    rect(3,5,28,8,p[0]);rect(5,3,26,6,p[1]);rect(7,4,24,7,p[3])
-                    for(int i=0;i<17;i++) { px(19-i,8+i,p[0]);px(20-i,8+i,p[1]);px(21-i,8+i,p[3]); }
-                    rect(9,18,12,26,p[0]);rect(8,21,11,28,p[2])
-                    px(6,25,p[4]);px(9,23,p[4]);px(22,4,p[4])
-                } else if(kind=='shovel') {
-                    rect(14,9,17,28,p[0]);rect(15,10,16,27,p[3])
-                    rect(9,4,22,10,p[0]);rect(8,6,23,11,p[1])
-                    rect(9,7,22,9,p[3]);rect(11,10,20,12,p[0])
-                    px(12,6,p[4]);px(19,7,p[4]);px(15,24,p[4])
-                } else if(kind=='helmet') {
-                    rect(7,7,24,22,p[0]);rect(9,5,22,18,p[1])
-                    rect(11,7,20,15,p[2]);rect(8,16,23,20,p[0])
-                    rect(10,14,21,17,p[3]);rect(13,9,18,10,p[4])
-                    rect(6,10,8,18,p[3]);rect(23,10,25,18,p[3])
-                    px(12,18,p[4]);px(19,18,p[4])
-                } else if(kind=='chestplate') {
-                    rect(6,5,25,27,p[0]);rect(8,7,23,25,p[1])
-                    rect(11,8,20,22,p[2]);rect(5,7,10,18,p[3]);rect(21,7,26,18,p[3])
-                    rect(11,11,20,13,p[4]);rect(13,14,18,21,p[3])
-                    rect(9,22,22,26,p[0]);px(15,16,p[4]);px(16,17,p[4])
-                } else if(kind=='leggings') {
-                    rect(7,4,24,14,p[0]);rect(9,5,22,13,p[1])
-                    rect(10,13,14,27,p[0]);rect(18,13,22,27,p[0])
-                    rect(11,14,13,25,p[2]);rect(19,14,21,25,p[2])
-                    rect(9,13,14,16,p[3]);rect(18,13,23,16,p[3])
-                    rect(10,25,14,28,p[0]);rect(18,25,22,28,p[0])
-                    px(12,9,p[4]);px(20,9,p[4])
-                } else {
-                    rect(6,18,15,25,p[0]);rect(17,18,26,25,p[0])
-                    rect(8,20,15,24,p[1]);rect(17,20,24,24,p[1])
-                    rect(7,25,16,28,p[0]);rect(16,25,25,28,p[0])
-                    rect(9,21,12,22,p[4]);rect(20,21,23,22,p[4])
-                    rect(10,17,14,20,p[3]);rect(18,17,22,20,p[3])
-                }
+                gem(gg,103,88,50,68,new Color(176,143,255))
+                glow(gg,128,120,42f,new Color(190,149,255,110))
+            } else if(kind=='assassin_sigil') {
+                line(gg,82,76,176,178,new Color(226,235,255),13f); line(gg,177,76,81,178,new Color(226,235,255),13f)
+                line(gg,82,76,176,178,new Color(49,58,87),5f); line(gg,177,76,81,178,new Color(49,58,87),5f)
+                poly(gg,[[76,66],[91,82],[66,99]],new GradientPaint(66,66,new Color(239,246,255),91,99,accent),new Color(22,25,41),3f)
+                poly(gg,[[180,66],[165,82],[190,99]],new GradientPaint(165,66,new Color(239,246,255),190,99,accent),new Color(22,25,41),3f)
+            } else if(kind=='paladin_sigil') {
+                poly(gg,[[112,68],[144,68],[144,105],[178,105],[178,137],[144,137],[144,177],[112,177],[112,137],[78,137],[78,105],[112,105]],
+                    new GradientPaint(80,65,new Color(255,248,203),174,178,new Color(176,115,37)),new Color(47,32,14),4f)
+                glow(gg,128,120,52f,new Color(255,215,112,95))
+                gem(gg,112,98,32,43,new Color(255,234,157))
             } else {
-                // Crystalline shards and shield-shaped class emblems.
-                for(int yy=3;yy<=28;yy++) {
-                    int half=yy<=15?yy-2:30-yy
-                    for(int xx=16-half;xx<=16+half;xx++) px(xx,yy,(xx<16)?p[1]:p[2])
+                line(gg,128,177,128,82,new Color(216,244,185),11f)
+                for(int i=0;i<5;i++) {
+                    int y=93+i*16
+                    poly(gg,[[128,y],[80-i*2,y+22],[112,y+27]],new GradientPaint(80,y,new Color(218,245,173),128,y+27,new Color(64,137,78)),new Color(23,53,35),2f)
+                    poly(gg,[[128,y],[144,y+27],[176+i*2,y+22]],new GradientPaint(128,y,new Color(220,249,178),180,y+27,new Color(55,120,71)),new Color(23,53,35),2f)
                 }
-                for(int yy=5;yy<=25;yy++) {
-                    int half=yy<=15?yy-4:26-yy
-                    for(int xx=16-half;xx<=16+half;xx++) px(xx,yy,(xx<16)?p[2]:p[3])
-                }
-                px(13,5,p[4]);px(14,4,p[4]);px(15,3,p[4])
-                if(kind in ['warrior','archer','mage','assassin','paladin','druid']) {
-                    // Distinct emblems inside the shield.
-                    if(kind=='warrior') {
-                        rect(15,9,17,21,p[4]);rect(10,17,22,19,p[4]);rect(14,21,18,24,p[1])
-                        px(15,7,p[4]);px(16,6,p[4]);px(17,7,p[4])
-                    } else if(kind=='archer') {
-                        for(int yy=8;yy<=23;yy++) { int dx=(yy-15).intdiv(2);px(10+dx,yy,p[4]);px(22-dx,yy,p[4]); }
-                        for(int i=0;i<11;i++) px(11+i,10+i,p[3])
-                    } else if(kind=='mage') {
-                        for(int i=0;i<10;i++){px(16,7+i,p[4]);px(16,17+i,p[4]);px(6+i,16,p[4]);px(16+i,16,p[4]);}
-                        px(16,12,p[4]);px(15,15,p[4]);px(17,15,p[4]);px(16,18,p[4])
-                    } else if(kind=='assassin') {
-                        for(int i=0;i<13;i++) {px(10+i,8+i,p[4]);px(11+i,8+i,p[4]);}
-                        rect(9,7,13,9,p[3]);rect(18,20,22,23,p[4])
-                    } else if(kind=='paladin') {
-                        rect(14,8,18,23,p[4]);rect(9,13,23,17,p[4])
-                        rect(13,7,19,9,p[3]);rect(13,22,19,24,p[3])
-                    } else if(kind=='druid') {
-                        for(int yy=9;yy<=22;yy++) {
-                            int half=(yy<=15)?yy-8:23-yy
-                            for(int xx=16-half;xx<=16+half;xx++) if(Math.abs(xx-16)<=half) px(xx,yy,p[4])
-                        }
-                        for(int i=0;i<10;i++) px(16,14+i,p[1])
-                        px(12,12,p[3]);px(20,18,p[3])
-                    }
-                } else {
-                    // A bright internal vein gives each crystal depth.
-                    for(int yy=7;yy<=23;yy++) px(13+(yy%3),yy,p[4])
-                    for(int yy=10;yy<=20;yy+=3) px(19,yy,p[1])
-                }
+                line(gg,128,172,95,199,new Color(133,95,57),6f); line(gg,128,172,159,199,new Color(133,95,57),6f)
             }
-            // Four-frame sprite sheet: crisp drop shadow, rim light and drifting rune sparks.
-            def animated = new BufferedImage(32,128,BufferedImage.TYPE_INT_ARGB)
-            int[] pulse = [0, 12, 24, 12]
-            for(int frame=0;frame<4;frame++) {
-                int offsetY=frame*32
-                for(int yy=0;yy<32;yy++) for(int xx=0;xx<32;xx++) {
-                    if((image.getRGB(xx,yy) >>> 24) != 0 && xx+1<32 && yy+2<32) {
-                        animated.setRGB(xx+1,yy+2+offsetY,(int)0x92070B13)
-                    }
+            line(gg,74,63,128,37,new Color(255,244,209,175),3f)
+            glow(gg,91,69,13f,new Color(255,255,255,115))
+        }
+        def drawIcon = { String kind ->
+            BufferedImage image = new BufferedImage(256,256,BufferedImage.TYPE_INT_ARGB)
+            Graphics2D g=image.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON)
+            g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_QUALITY)
+            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,RenderingHints.VALUE_STROKE_PURE)
+            Color purple = new Color(166,84,255)
+            glow(g,128,133,104f,new Color(101,59,201,60))
+            if(kind=='runic_pickaxe') {
+                shaft(g,119,221,151,72)
+                poly(g,[[25,63],[58,39],[102,49],[130,36],[157,50],[202,37],[232,58],[215,79],[183,75],[157,94],[128,78],[97,94],[73,77],[41,84]],
+                        new GradientPaint(28,38,new Color(246,249,255),125,101,new Color(53,78,105)),new Color(17,22,34),7f)
+                poly(g,[[37,62],[76,52],[112,62],[128,52],[148,64],[185,50],[216,60],[179,67],[156,82],[128,69],[98,83],[74,68]],
+                        new GradientPaint(40,48,new Color(245,252,255),170,91,new Color(91,113,139)),new Color(173,190,205),2f)
+                line(g,47,63,91,60,new Color(255,255,255,210),3f); line(g,166,61,207,54,new Color(255,255,255,195),3f)
+                poly(g,[[115,58],[128,46],[143,58],[140,78],[128,88],[115,77]],
+                        new GradientPaint(115,49,new Color(245,215,255),144,86,new Color(88,39,174)),new Color(32,22,62),4f)
+                gem(g,119,54,18,23,new Color(192,111,255))
+            } else if(kind=='runic_shovel') {
+                shaft(g,156,35,102,205)
+                poly(g,[[67,161],[93,177],[118,211],[114,239],[88,232],[60,194]],
+                        new GradientPaint(60,163,new Color(234,241,248),114,236,new Color(57,78,104)),new Color(17,22,34),7f)
+                poly(g,[[72,174],[95,186],[107,218],[91,224],[70,194]],
+                        new GradientPaint(70,174,new Color(245,251,255),104,220,new Color(87,111,139)),new Color(163,184,199),2f)
+                gem(g,79,185,23,30,new Color(175,104,255))
+            } else if(kind=='runic_helmet') {
+                glow(g,128,139,92f,new Color(124,76,255,92))
+                poly(g,[[49,93],[63,53],[107,30],[149,30],[193,55],[207,93],[194,182],[160,217],[128,229],[95,217],[62,182]],
+                    new GradientPaint(58,38,new Color(241,246,250),191,218,new Color(35,47,65)),new Color(13,17,28),8f)
+                poly(g,[[70,89],[82,61],[115,45],[141,45],[176,63],[188,91],[181,150],[158,187],[128,207],[98,187],[76,150]],
+                    new GradientPaint(72,49,new Color(172,194,211),170,193,new Color(41,58,78)),new Color(215,230,240),3f)
+                poly(g,[[75,122],[181,122],[170,164],[128,184],[86,164]],
+                    new GradientPaint(78,120,new Color(22,27,41),179,169,new Color(5,8,16)),new Color(208,170,96),5f)
+                line(g,88,127,168,127,new Color(207,227,242),3f)
+                poly(g,[[75,58],[128,33],[181,58],[128,94]],
+                    new GradientPaint(75,58,new Color(255,235,255),181,94,purple),new Color(42,27,73),4f)
+                gem(g,116,52,24,31,purple)
+                line(g,64,100,81,168,new Color(255,226,164,185),4f); line(g,192,100,175,168,new Color(255,226,164,185),4f)
+            } else if(kind=='runic_chestplate') {
+                glow(g,128,139,110f,new Color(144,81,255,72))
+                poly(g,[[79,37],[111,52],[145,52],[177,37],[219,70],[199,136],[183,122],[183,211],[73,211],[73,122],[57,136],[37,70]],
+                    new GradientPaint(40,46,new Color(234,242,249),205,214,new Color(36,48,64)),new Color(14,18,28),8f)
+                poly(g,[[85,52],[113,67],[143,67],[170,52],[194,79],[177,126],[169,193],[87,193],[78,126],[61,79]],
+                    new GradientPaint(65,51,new Color(156,179,198),180,196,new Color(45,61,81)),new Color(217,227,235),3f)
+                poly(g,[[82,85],[128,103],[174,85],[165,158],[128,184],[91,158]],
+                    new GradientPaint(83,84,new Color(53,68,88),128,181,new Color(16,25,39)),new Color(218,178,102),4f)
+                line(g,128,72,128,187,new Color(224,185,106),4f); gem(g,111,106,34,45,purple)
+                line(g,51,78,75,124,new Color(255,245,212),4f); line(g,205,78,181,124,new Color(255,245,212),4f)
+            } else if(kind=='runic_leggings') {
+                poly(g,[[58,36],[198,36],[188,104],[165,221],[133,225],[128,111],[123,225],[91,221],[68,104]],
+                    new GradientPaint(58,42,new Color(224,233,241),198,222,new Color(34,45,63)),new Color(13,18,28),8f)
+                poly(g,[[76,54],[122,58],[116,202],[99,207],[84,102]],
+                    new GradientPaint(78,56,new Color(137,162,185),111,206,new Color(37,52,72)),new Color(214,226,235),3f)
+                poly(g,[[134,58],[180,54],[172,102],[157,207],[140,202]],
+                    new GradientPaint(137,57,new Color(155,175,191),175,206,new Color(35,50,71)),new Color(214,226,235),3f)
+                line(g,128,61,128,206,new Color(22,26,38),6f)
+                gem(g,85,87,28,37,purple); gem(g,143,87,28,37,purple); line(g,73,43,183,43,new Color(244,213,147),6f)
+            } else if(kind=='runic_boots') {
+                poly(g,[[37,90],[103,91],[105,153],[128,183],[120,222],[30,222],[21,204],[34,172]],
+                    new GradientPaint(30,94,new Color(207,220,231),117,216,new Color(35,43,58)),new Color(12,16,26),7f)
+                poly(g,[[142,91],[207,90],[221,171],[239,204],[225,222],[136,222],[128,183],[151,153]],
+                    new GradientPaint(141,93,new Color(207,220,231),230,216,new Color(35,43,58)),new Color(12,16,26),7f)
+                poly(g,[[35,182],[112,182],[120,210],[35,210],[24,201]],
+                    new GradientPaint(27,182,new Color(246,244,232),119,211,new Color(71,81,98)),new Color(17,20,30),4f)
+                poly(g,[[139,182],[223,182],[237,201],[226,211],[137,210]],
+                    new GradientPaint(139,182,new Color(246,244,232),237,211,new Color(71,81,98)),new Color(17,20,30),4f)
+                gem(g,55,111,28,37,purple); gem(g,171,111,28,37,purple)
+                line(g,49,94,92,94,new Color(245,220,159),5f); line(g,163,94,205,94,new Color(245,220,159),5f)
+            } else if(kind=='rune_shard' || kind=='mana_crystal') {
+                Color crystal=kind=='rune_shard'?new Color(169,79,255):new Color(56,204,255)
+                glow(g,128,132,108f,new Color(crystal.red,crystal.green,crystal.blue,110))
+                poly(g,[[128,14],[188,83],[171,191],[128,236],[85,191],[68,83]],
+                    new GradientPaint(66,26,new Color(240,250,255),180,226,new Color(25,36,81)),new Color(16,21,41),7f)
+                poly(g,[[128,20],[166,87],[128,209],[90,87]],
+                    new GradientPaint(94,24,new Color(255,255,255),128,206,crystal),new Color(221,240,255),3f)
+                poly(g,[[128,20],[188,83],[166,87],[128,209]],
+                    new GradientPaint(128,20,new Color(235,247,255),188,120,new Color(crystal.red/2,crystal.green/2,crystal.blue/2)),null,1f)
+                poly(g,[[68,83],[90,87],[128,209],[85,191]],
+                    new GradientPaint(68,83,crystal,128,209,new Color(20,35,75)),null,1f)
+                line(g,110,62,128,32,new Color(255,255,255,220),4f)
+                for(int i=0;i<5;i++) glow(g,42+i*42,48+(i%2)*148,8f,new Color(crystal.red,crystal.green,crystal.blue,165))
+            } else if(kind in ['healing_draught','mana_tonic','guardian_elixir']) {
+                Color liquid=kind=='healing_draught'?new Color(255,65,91):(kind=='mana_tonic'?new Color(48,188,255):new Color(118,232,79))
+                glow(g,128,143,100f,new Color(liquid.red,liquid.green,liquid.blue,110))
+                poly(g,[[103,25],[153,25],[153,49],[166,62],[188,76],[193,180],[173,213],[83,213],[63,180],[68,76],[90,62],[103,49]],
+                    new GradientPaint(69,54,new Color(238,247,255,210),190,210,new Color(67,84,111,220)),new Color(14,20,34),7f)
+                poly(g,[[88,105],[168,105],[175,178],[157,194],[99,194],[81,178]],
+                    new GradientPaint(90,105,new Color(Math.min(255,liquid.red+80),Math.min(255,liquid.green+80),Math.min(255,liquid.blue+80),235),145,195,liquid),new Color(24,30,45),3f)
+                poly(g,[[102,22],[154,22],[154,53],[102,53]],
+                    new GradientPaint(100,22,new Color(255,239,189),154,53,new Color(100,66,34)),new Color(29,23,20),4f)
+                line(g,91,77,84,162,new Color(255,255,255,200),6f); line(g,101,67,110,58,new Color(255,255,255,155),3f)
+                if(kind=='healing_draught') {
+                    poly(g,[[119,124],[138,124],[138,146],[158,146],[158,164],[138,164],[138,184],[119,184],[119,164],[99,164],[99,146],[119,146]],
+                        new GradientPaint(100,125,new Color(255,255,255),158,184,new Color(249,183,190)),new Color(166,37,60),2f)
+                } else if(kind=='mana_tonic') gem(g,109,126,38,53,new Color(130,232,255))
+                else {
+                    poly(g,[[128,120],[164,157],[128,188],[92,157]],
+                        new GradientPaint(92,120,new Color(255,255,221),164,188,new Color(210,160,54)),new Color(91,76,27),3f)
+                    line(g,128,130,128,177,new Color(255,252,211),5f)
                 }
-                for(int yy=0;yy<32;yy++) for(int xx=0;xx<32;xx++) {
-                    int argb=image.getRGB(xx,yy)
-                    int alpha=(argb >>> 24) & 255
-                    if(alpha==0) continue
-                    Color c=new Color(argb,true)
-                    int boost=pulse[frame]
-                    int red=Math.min(255,c.getRed()+boost)
-                    int green=Math.min(255,c.getGreen()+boost)
-                    int blue=Math.min(255,c.getBlue()+boost)
-                    animated.setRGB(xx,yy+offsetY,new Color(red,green,blue,alpha).getRGB())
-                    if(c.getRed()+c.getGreen()+c.getBlue()>510) {
-                        if(xx>0 && (image.getRGB(xx-1,yy)>>>24)==0) animated.setRGB(xx-1,yy+offsetY,(int)0x48D5E9FF)
-                        if(yy>0 && (image.getRGB(xx,yy-1)>>>24)==0) animated.setRGB(xx,yy-1+offsetY,(int)0x40FFF0C5)
-                    }
+            } else if(kind=='wayfinder_charm') {
+                glow(g,128,128,95f,new Color(255,190,68,100))
+                g.setColor(new Color(65,43,26)); g.fill(new Ellipse2D.Double(37,37,182,182))
+                g.setPaint(new GradientPaint(40,42,new Color(255,230,152),214,215,new Color(83,48,22)))
+                g.fill(new Ellipse2D.Double(45,45,166,166))
+                g.setColor(new Color(38,30,34)); g.fill(new Ellipse2D.Double(62,62,132,132))
+                g.setPaint(new GradientPaint(67,66,new Color(31,60,103),188,192,new Color(9,17,39)))
+                g.fill(new Ellipse2D.Double(69,69,118,118))
+                for(int a=0;a<8;a++) {
+                    double t=Math.PI*2*a/8
+                    int x=128+(int)(53*Math.cos(t)), y=128+(int)(53*Math.sin(t))
+                    line(g,128,128,x,y,new Color(236,190,98,180),3f)
                 }
-                int sparkX=2+Math.floorMod(filename.hashCode()+frame*7,27)
-                int sparkY=3+Math.floorMod(filename.hashCode().intdiv(7)+frame*5,25)
-                animated.setRGB(sparkX,sparkY+offsetY,(int)0xEFFFFFFF)
-                if(sparkX+1<32) animated.setRGB(sparkX+1,sparkY+offsetY,(int)0xA8C9E9FF)
+                poly(g,[[128,75],[147,127],[128,181],[108,127]],
+                    new GradientPaint(110,75,new Color(255,250,216),147,181,new Color(223,148,49)),new Color(49,35,25),3f)
+                poly(g,[[128,75],[128,181],[109,127]],
+                    new GradientPaint(109,75,new Color(102,211,255),128,181,new Color(28,52,104)),null,1f)
+                gem(g,113,112,30,34,new Color(75,177,255))
+            } else if(kind=='wisp_berry') {
+                glow(g,128,139,102f,new Color(236,70,153,100))
+                poly(g,[[126,77],[99,50],[67,60],[83,96],[119,103]],
+                    new GradientPaint(70,54,new Color(208,248,145),124,102,new Color(35,101,56)),new Color(17,42,31),4f)
+                poly(g,[[130,78],[151,43],[193,50],[174,92],[140,103]],
+                    new GradientPaint(145,45,new Color(223,255,168),192,93,new Color(42,111,55)),new Color(17,42,31),4f)
+                poly(g,[[128,69],[107,83],[78,115],[74,160],[99,205],[128,224],[157,205],[182,160],[178,115],[149,83]],
+                    new GradientPaint(78,93,new Color(255,153,202),177,210,new Color(113,20,83)),new Color(34,14,39),7f)
+                glow(g,112,137,47f,new Color(255,69,174,90)); line(g,98,105,83,157,new Color(255,224,242,195),6f)
+                for(int i=0;i<8;i++) glow(g,86+i*20,129+(i%3)*23,3f,new Color(255,220,244,190))
+            } else if(kind=='monster_essence') {
+                glow(g,128,128,116f,new Color(147,62,255,145))
+                g.setPaint(new RadialGradientPaint(new Point2D.Float(105,89),112f,
+                    [0f,0.55f,1f] as float[],[new Color(239,193,255),new Color(125,40,222),new Color(18,9,38)] as Color[]))
+                g.fill(new Ellipse2D.Double(43,43,170,170))
+                for(int i=0;i<9;i++) {
+                    g.setColor(new Color(196,133,255,85+i*8)); g.setStroke(new BasicStroke(3f+i%3))
+                    g.draw(new Arc2D.Double(55+i*5,54+i*4,145-i*9,145-i*8,20+i*24,210,Arc2D.OPEN))
+                }
+                glow(g,128,128,48f,new Color(237,185,255,155))
+                g.setColor(new Color(255,255,255,225)); g.fill(new Ellipse2D.Double(116,103,17,17))
+                for(int i=0;i<7;i++) glow(g,45+i*27,35+(i%3)*89,5f,new Color(204,147,255,170))
+            } else if(kind=='field_guide') {
+                poly(g,[[45,53],[177,25],[216,56],[198,210],[72,234],[39,205]],
+                    new GradientPaint(40,35,new Color(190,137,78),213,230,new Color(49,26,24)),new Color(18,13,19),7f)
+                poly(g,[[58,58],[173,39],[199,62],[184,197],[77,216],[53,192]],
+                    new GradientPaint(56,51,new Color(255,227,164),188,207,new Color(102,57,38)),new Color(234,187,111),4f)
+                poly(g,[[69,69],[167,52],[185,69],[171,183],[86,201],[67,184]],
+                    new GradientPaint(68,64,new Color(246,224,184),183,191,new Color(179,130,81)),new Color(69,44,38),3f)
+                for(int i=0;i<6;i++) line(g,85,91+i*16,160-i*2,78+i*16,new Color(106,72,55,120),2f)
+                poly(g,[[128,83],[162,116],[128,153],[94,116]],
+                    new GradientPaint(94,83,new Color(255,227,150),162,153,new Color(95,49,26)),new Color(39,23,21),4f)
+                g.setColor(new Color(65,30,30)); g.fill(new Ellipse2D.Double(114,104,28,25)); gem(g,117,105,22,27,new Color(189,106,255))
+                line(g,48,73,62,192,new Color(255,221,161),5f)
+                for(int y=69;y<205;y+=28) { g.setColor(new Color(225,187,116));g.fill(new Ellipse2D.Double(40,y,12,12)) }
+            } else if(kind=='class_reforming_sigil') {
+                glow(g,128,128,110f,new Color(163,83,255,135))
+                g.setColor(new Color(65,39,102)); g.setStroke(new BasicStroke(15f)); g.draw(new Ellipse2D.Double(38,38,180,180))
+                g.setColor(new Color(244,206,122)); g.setStroke(new BasicStroke(7f)); g.draw(new Ellipse2D.Double(48,48,160,160))
+                for(int a=0;a<4;a++) {
+                    double t=Math.PI*2*a/4
+                    int x=128+(int)(96*Math.cos(t)), y=128+(int)(96*Math.sin(t))
+                    gem(g,x-13,y-13,26,30,new Color(255,222,128))
+                }
+                gem(g,85,56,86,144,new Color(184,101,255)); line(g,128,71,128,186,new Color(255,244,220,210),4f)
+            } else {
+                drawBadge(g,kind)
+            }
+            long seed=(long)kind.hashCode()
+            Random random=new Random(seed)
+            for(int i=0;i<55;i++) {
+                int x=30+random.nextInt(196), y=28+random.nextInt(200), alpha=24+random.nextInt(60)
+                g.setColor(new Color(235,224,201,alpha))
+                g.fill(new Ellipse2D.Double(x,y,1.2+random.nextDouble()*2.2,1.2+random.nextDouble()*2.2))
+            }
+            g.dispose()
+            image
+        }
+
+        def files = [
+            'field_guide','rune_shard','mana_crystal','wayfinder_charm','wisp_berry',
+            'warrior_sigil','archer_sigil','mage_sigil','assassin_sigil','paladin_sigil','druid_sigil',
+            'class_reforming_sigil','monster_essence','healing_draught','mana_tonic','guardian_elixir',
+            'runic_pickaxe','runic_shovel','runic_helmet','runic_chestplate','runic_leggings','runic_boots'
+        ]
+        files.each { filename ->
+            BufferedImage baseImage=drawIcon(filename)
+            if(baseImage.width!=256 || baseImage.height!=256) throw new GradleException("Invalid icon size for " + filename)
+            int frames=16
+            BufferedImage animated=new BufferedImage(256,256*frames,BufferedImage.TYPE_INT_ARGB)
+            for(int frame=0;frame<frames;frame++) {
+                BufferedImage frameImage=new BufferedImage(256,256,BufferedImage.TYPE_INT_ARGB)
+                Graphics2D fg=frameImage.createGraphics()
+                fg.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON)
+                fg.drawImage(baseImage,0,0,null)
+                float shift=-55f+(frame/(float)frames)*370f
+                fg.setComposite(AlphaComposite.SrcAtop)
+                fg.setPaint(new LinearGradientPaint(new Point2D.Float(shift-52f,0f),new Point2D.Float(shift+52f,256f),
+                        [0f,0.42f,0.58f,1f] as float[],
+                        [new Color(255,255,255,0),new Color(255,255,255,10),new Color(255,255,255,76),new Color(255,255,255,0)] as Color[]))
+                fg.fillRect(0,0,256,256)
+                fg.dispose()
+                Graphics2D out=animated.createGraphics()
+                out.drawImage(frameImage,0,frame*256,null)
+                out.dispose()
             }
             ImageIO.write(animated,'png',new File(root,filename+'.png'))
-            new File(root,filename+'.png.mcmeta').text='{"animation":{"frametime":6,"frames":[0,1,2,3]}}'
+            new File(root,filename+'.png.mcmeta').text='{"animation":{"frametime":1,"interpolate":true}}'
         }
 
         // Every talent gets its own unique, animated rune icon.
@@ -271,8 +364,8 @@ tasks.register('generateLegendsTextures') {
             def palette=talentPalettes[id.split('_')[0]]
             int glyph=talentIndex % 8
             int runeVariant=((int)talentIndex).intdiv(8)
-            def sheet=new BufferedImage(16,64,BufferedImage.TYPE_INT_ARGB)
-            for(int frame=0;frame<4;frame++) {
+            def sheet=new BufferedImage(16,192,BufferedImage.TYPE_INT_ARGB)
+            for(int frame=0;frame<12;frame++) {
                 def put={ int x,int y,Number color ->
                     if(x>=0&&x<16&&y>=0&&y<16) sheet.setRGB(x,y+frame*16,color.intValue())
                 }
