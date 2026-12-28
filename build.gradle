@@ -228,7 +228,7 @@ tasks.register('generateLegendsTextures') {
                 int offsetY=frame*32
                 for(int yy=0;yy<32;yy++) for(int xx=0;xx<32;xx++) {
                     if((image.getRGB(xx,yy) >>> 24) != 0 && xx+1<32 && yy+2<32) {
-                        animated.setRGB(xx+1,yy+2+offsetY,0x92070B13)
+                        animated.setRGB(xx+1,yy+2+offsetY,(int)0x92070B13)
                     }
                 }
                 for(int yy=0;yy<32;yy++) for(int xx=0;xx<32;xx++) {
@@ -242,14 +242,14 @@ tasks.register('generateLegendsTextures') {
                     int blue=Math.min(255,c.getBlue()+boost)
                     animated.setRGB(xx,yy+offsetY,new Color(red,green,blue,alpha).getRGB())
                     if(c.getRed()+c.getGreen()+c.getBlue()>510) {
-                        if(xx>0 && (image.getRGB(xx-1,yy)>>>24)==0) animated.setRGB(xx-1,yy+offsetY,0x48D5E9FF)
-                        if(yy>0 && (image.getRGB(xx,yy-1)>>>24)==0) animated.setRGB(xx,yy-1+offsetY,0x40FFF0C5)
+                        if(xx>0 && (image.getRGB(xx-1,yy)>>>24)==0) animated.setRGB(xx-1,yy+offsetY,(int)0x48D5E9FF)
+                        if(yy>0 && (image.getRGB(xx,yy-1)>>>24)==0) animated.setRGB(xx,yy-1+offsetY,(int)0x40FFF0C5)
                     }
                 }
                 int sparkX=2+Math.floorMod(filename.hashCode()+frame*7,27)
                 int sparkY=3+Math.floorMod(filename.hashCode().intdiv(7)+frame*5,25)
-                animated.setRGB(sparkX,sparkY+offsetY,0xEFFFFFFF)
-                if(sparkX+1<32) animated.setRGB(sparkX+1,sparkY+offsetY,0xA8C9E9FF)
+                animated.setRGB(sparkX,sparkY+offsetY,(int)0xEFFFFFFF)
+                if(sparkX+1<32) animated.setRGB(sparkX+1,sparkY+offsetY,(int)0xA8C9E9FF)
             }
             ImageIO.write(animated,'png',new File(root,filename+'.png'))
             new File(root,filename+'.png.mcmeta').text='{"animation":{"frametime":6,"frames":[0,1,2,3]}}'
