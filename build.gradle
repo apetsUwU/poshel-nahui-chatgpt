@@ -449,13 +449,26 @@ tasks.register('generateLegendsTextures') {
         def armorRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/models/armor').asFile
         armorRoot.mkdirs()
         [1,2].each { layer ->
-            def armor=new BufferedImage(64,32,BufferedImage.TYPE_INT_ARGB)
-            for(int yy=0;yy<32;yy++) for(int xx=0;xx<64;xx++) {
-                int tile=(xx.intdiv(8)+yy.intdiv(8)+layer)%4
-                int color=tile==0?0xFF243447:(tile==1?0xFF405A70:(tile==2?0xFF68849A:0xFF35495E))
-                if(yy%8==0 || xx%16==0) color=0xFF172331
-                if((xx%16==7 && yy%8>1) || (yy%8==7 && xx%16>2)) color=0xFFC9A85E
-                if((xx+yy+layer*3)%17==0) color=0xFFDFF7FF
+            // 4x native UV resolution (256x128) with directional steel shading, inset plates and rune seams.
+            def armor=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB)
+            for(int yy=0;yy<128;yy++) for(int xx=0;xx<256;xx++) {
+                int u=xx.intdiv(4), v=yy.intdiv(4)
+                int panel=(u.intdiv(8)+v.intdiv(8)+layer)%4
+                int baseR=[39,62,91,49][panel], baseG=[53,78,108,66][panel], baseB=[73,99,132,91][panel]
+                int bevel=(u%8)*3-(v%8)*2
+                int r=Math.max(0,Math.min(255,baseR+bevel))
+                int g=Math.max(0,Math.min(255,baseG+bevel))
+                int bl=Math.max(0,Math.min(255,baseB+bevel))
+                boolean darkSeam=(v%8==0 || u%16==0)
+                boolean rim=(u%16==7 && v%8>1) || (v%8==7 && u%16>2)
+                boolean rune=((u+v*2+layer*5)%29<2 && v%8>=2 && v%8<=6) ||
+                             ((u%16==7 || u%16==8) && v%8>=3 && v%8<=5)
+                boolean glint=((u*13+v*7+layer*11)%23==0)
+                if(darkSeam) { r=17; g=25; bl=38 }
+                if(rim) { r=211; g=177; bl=107 }
+                if(rune) { r=142; g=91; bl=230 }
+                if(glint && !darkSeam) { r=Math.min(255,r+32); g=Math.min(255,g+35); bl=Math.min(255,bl+39) }
+                int color=(0xFF<<24)|(r<<16)|(g<<8)|bl
                 armor.setRGB(xx,yy,color)
             }
             ImageIO.write(armor,'png',new File(armorRoot,'runic_layer_'+layer+'.png'))
