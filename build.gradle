@@ -23,7 +23,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.1.5'
+version = '1.1.6'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -102,6 +102,46 @@ tasks.register('generateLegendsTextures') {
                 }
             }
             recolored
+        }
+        // Recolour the exact vanilla armour UV pixels into layered amethyst steel.
+        // Alpha, UV coordinates, silhouette and all original shading positions remain unchanged.
+        def recolorRunicArmor = { BufferedImage source ->
+            BufferedImage armour = new BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
+            int[][] palette = [
+                [14, 12, 24],    // outline / deepest shadow
+                [31, 22, 49],    // dark violet steel
+                [55, 37, 83],    // shaded amethyst
+                [83, 55, 119],   // main purple enamel
+                [119, 82, 157],  // raised facets
+                [165, 133, 190], // bright lavender
+                [220, 216, 233]  // silver highlights
+            ] as int[][]
+            for (int y = 0; y < source.height; y++) {
+                for (int x = 0; x < source.width; x++) {
+                    int argb = source.getRGB(x, y)
+                    int alpha = (argb >>> 24) & 255
+                    if (alpha == 0) {
+                        armour.setRGB(x, y, 0)
+                        continue
+                    }
+                    int red = (argb >>> 16) & 255
+                    int green = (argb >>> 8) & 255
+                    int blue = argb & 255
+                    int luminance = (red * 299 + green * 587 + blue * 114).intdiv(1000)
+                    int index = Math.max(0, Math.min(6, luminance.intdiv(38)))
+                    int rr = palette[index][0]
+                    int gg = palette[index][1]
+                    int bb = palette[index][2]
+                    // Sparse turquoise pixels act as tiny rune inlays without changing the UV layout.
+                    if (luminance > 105 && ((x * 17 + y * 29) % 89 == 0)) {
+                        rr = 72; gg = 220; bb = 224
+                    } else if (luminance > 175 && ((x + y * 3) % 13 == 0)) {
+                        rr = 232; gg = 239; bb = 248
+                    }
+                    armour.setRGB(x, y, (alpha << 24) | (rr << 16) | (gg << 8) | bb)
+                }
+            }
+            armour
         }
 
         def glow = { Graphics2D gg, Number cx, Number cy, Number radius, Color c ->
@@ -518,11 +558,74 @@ tasks.register('generateLegendsTextures') {
         // Existing silhouettes are rasterised to 32x32 (not smoothed), transparent glow is removed,
         // and colours are snapped to a compact palette to preserve the vanilla pixel-art language.
         files.each { filename ->
-            if (filename == 'runic_pickaxe' || filename == 'runic_shovel') {
-                String vanillaName = filename == 'runic_pickaxe' ? 'iron_pickaxe' : 'iron_shovel'
-                BufferedImage vanillaSprite = readVanillaTexture(vanillaName)
+            if (filename == 'runic_pickaxe') {
+                // Pixel-art pickaxe: horizontal head, perfectly vertical centred handle,
+                // and a small cyan diamond directly between the head and the handle.
+                BufferedImage sprite = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+                def putPixel = { int x, int y, int color ->
+                    if (x >= 0 && x < 32 && y >= 0 && y < 32) sprite.setRGB(x, y, color)
+                }
+                def putRow = { int y, int left, int right, int color ->
+                    for (int x = left; x <= right; x++) putPixel(x, y, color)
+                }
+                int outline = 0xFF171923
+                int steelDark = 0xFF45515F
+                int steelMid = 0xFF8A9AA8
+                int steelLight = 0xFFD8E2E8
+                int steelBright = 0xFFF2F7F7
+                int woodDark = 0xFF573521
+                int wood = 0xFF96603A
+                int woodLight = 0xFFC28B53
+
+                // Head outline: mirrored left/right; never diagonal.
+                [[4,8,23],[5,5,26],[6,3,28],[7,4,27],[8,6,25],[9,10,21]].each { row ->
+                    putRow(row[0] as int, row[1] as int, row[2] as int, outline)
+                }
+                // Steel face and bevels.
+                [[5,8,23],[6,5,26],[7,6,25],[8,8,23],[9,11,20]].each { row ->
+                    putRow(row[0] as int, row[1] as int, row[2] as int, steelDark)
+                }
+                [[5,9,22],[6,6,25],[7,7,24],[8,9,22]].each { row ->
+                    putRow(row[0] as int, row[1] as int, row[2] as int, steelMid)
+                }
+                [[5,9,12],[5,19,22],[6,6,12],[6,19,25]].each { row ->
+                    putRow(row[0] as int, row[1] as int, row[2] as int, steelBright)
+                }
+                [[7,8,12],[7,19,23],[8,10,12],[8,19,21]].each { row ->
+                    putRow(row[0] as int, row[1] as int, row[2] as int, steelLight)
+                }
+
+                // Straight wooden shaft: all pixels stay on columns 14-17.
+                for (int y = 10; y <= 30; y++) {
+                    putPixel(13, y, outline)
+                    putPixel(18, y, outline)
+                    putPixel(14, y, woodDark)
+                    putPixel(15, y, wood)
+                    putPixel(16, y, woodLight)
+                    putPixel(17, y, wood)
+                }
+                [15, 21, 27].each { y ->
+                    putRow(y as int, 14, 17, woodDark)
+                    putPixel(15, y as int, wood)
+                    putPixel(16, y as int, woodLight)
+                }
+                putRow(30, 14, 17, outline)
+                putRow(31, 15, 16, woodDark)
+
+                // Centered diamond socket sits directly above the vertical handle.
+                putPixel(15, 8, outline); putPixel(16, 8, outline)
+                putRow(9, 14, 17, outline)
+                putRow(10, 14, 17, outline)
+                putPixel(15, 11, outline); putPixel(16, 11, outline)
+                putPixel(15, 9, 0xFF42AFC8); putPixel(16, 9, 0xFF8DF6FF)
+                putPixel(14, 10, 0xFF1689B0); putPixel(15, 10, 0xFFB7FFFF)
+                putPixel(16, 10, 0xFF55DDF2); putPixel(17, 10, 0xFF1689B0)
+                putPixel(15, 11, 0xFF1689B0); putPixel(16, 11, 0xFF42AFC8)
+                ImageIO.write(sprite, 'png', new File(root, filename + '.png'))
+            } else if (filename == 'runic_shovel') {
+                BufferedImage vanillaSprite = readVanillaTexture('iron_shovel')
                 if (vanillaSprite.width != 16 || vanillaSprite.height != 16) {
-                    throw new GradleException("Expected 16x16 vanilla tool sprite: " + vanillaName)
+                    throw new GradleException("Expected 16x16 vanilla tool sprite: iron_shovel")
                 }
                 BufferedImage sprite = recolorRunicSteel(vanillaSprite, true)
                 ImageIO.write(sprite, 'png', new File(root, filename + '.png'))
@@ -689,7 +792,7 @@ tasks.register('generateLegendsTextures') {
             if (vanillaLayer.width != 64 || vanillaLayer.height != 32) {
                 throw new GradleException("Expected vanilla 64x32 armour UV sheet: " + sourceName)
             }
-            BufferedImage armour = recolorRunicSteel(vanillaLayer, false)
+            BufferedImage armour = recolorRunicArmor(vanillaLayer)
             ImageIO.write(armour, 'png', new File(armorRoot, 'runic_layer_' + layer + '.png'))
         }
     }
