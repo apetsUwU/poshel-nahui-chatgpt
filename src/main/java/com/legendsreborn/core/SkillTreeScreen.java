@@ -4,9 +4,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 
 import java.util.List;
 
@@ -41,6 +43,30 @@ public final class SkillTreeScreen extends Screen {
     private int top() { return (height - panelHeight()) / 2; }
 
     private int primaryBranch() { return primaryBranchValue; }
+
+    /** Uses vanilla item sprites so talent icons never point at missing custom PNGs. */
+    private Item talentIcon(int branch, int row) {
+        return switch (branch) {
+            case 0 -> switch (row) {
+                case 0 -> Items.SHIELD;
+                case 1 -> Items.IRON_CHESTPLATE;
+                case 2 -> Items.IRON_INGOT;
+                default -> Items.GOLDEN_APPLE;
+            };
+            case 1 -> switch (row) {
+                case 0 -> Items.BREAD;
+                case 1 -> Items.COOKED_BEEF;
+                case 2 -> Items.FEATHER;
+                default -> Items.GOLDEN_CARROT;
+            };
+            default -> switch (row) {
+                case 0 -> Items.COMPASS;
+                case 1 -> Items.MAP;
+                case 2 -> Items.ENDER_PEARL;
+                default -> Items.CLOCK;
+            };
+        };
+    }
 
     private int learnedInBranch(int branch) {
         int count = 0;
@@ -148,9 +174,7 @@ public final class SkillTreeScreen extends Screen {
 
             int ix = nx + 8;
             int iy = ny + (cardHeight - iconSize) / 2;
-            int frame = (int) ((System.currentTimeMillis() / 50L) % 12L);
-            Identifier icon = new Identifier(LegendsRebornMod.MOD_ID, "textures/gui/talents/" + node.icon() + ".png");
-            ctx.drawTexture(icon, ix, iy, 0, frame * 16, iconSize, iconSize, 16, 192);
+            ctx.drawItem(new ItemStack(talentIcon(selectedBranch, row)), ix, iy);
 
             int tx = ix + iconSize + 9;
             int nameY = ny + (cardHeight < 28 ? 2 : 7);
