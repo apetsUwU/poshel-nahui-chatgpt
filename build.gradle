@@ -114,6 +114,13 @@ processResources {
     }
 }
 
+
+// Generated texture resources are shared with the main resource set; make the
+// ordering explicit so Gradle can safely build the sources archive as well.
+tasks.named('sourcesJar') {
+    dependsOn tasks.named('generateLegendsTextures')
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
