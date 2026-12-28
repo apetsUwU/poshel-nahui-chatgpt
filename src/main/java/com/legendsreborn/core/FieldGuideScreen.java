@@ -30,6 +30,7 @@ public final class FieldGuideScreen extends Screen {
     );
     private final int discoveries;
     private int tab, selected, page;
+    private boolean coverPage = true;
 
     public FieldGuideScreen(int discoveries) {
         super(Text.literal("Полевой журнал LEGENDS"));
@@ -64,6 +65,71 @@ public final class FieldGuideScreen extends Screen {
 
     private void drawPlain(DrawContext ctx, String value, int x, int y, int color) {
         ctx.drawText(textRenderer, Text.literal(value), x, y, color, false);
+    }
+
+    /** Closed front cover shown before the journal pages. */
+    private void renderCover(DrawContext ctx, int mouseX, int mouseY) {
+        int bookW=Math.min(448,Math.max(260,width-28));
+        int bookH=Math.min(520,Math.max(208,height-24));
+        int bx=(width-bookW)/2, by=(height-bookH)/2;
+        ctx.fill(0,0,width,height,0xA8000000);
+        ctx.fill(bx-8,by-5,bx+bookW+8,by+bookH+8,0xB8000000);
+        ctx.fill(bx+7,by+9,bx+bookW+8,by+bookH+10,0xFF24170F);
+        ctx.fill(bx,by,bx+bookW,by+bookH,0xFF3B2417);
+        ctx.fill(bx+5,by+5,bx+bookW-5,by+bookH-5,0xFF8A5A32);
+        ctx.fill(bx+10,by+10,bx+bookW-10,by+bookH-10,0xFF57341F);
+        ctx.fill(bx+15,by+15,bx+bookW-15,by+bookH-15,0xFF6B4328);
+        ctx.fill(bx+19,by+19,bx+bookW-19,by+bookH-19,0xFF38251B);
+        ctx.fill(bx+23,by+23,bx+bookW-23,by+bookH-23,0xFF62402A);
+        ctx.fill(bx+27,by+27,bx+bookW-27,by+bookH-27,0xFF51321F);
+        // Spine and restrained corner fittings.
+        ctx.fill(bx+29,by+29,bx+38,by+bookH-29,0xFF2C1A13);
+        ctx.fill(bx+39,by+29,bx+42,by+bookH-29,0xFFB88A4D);
+        int gold=0xFFD4B36F, goldDark=0xFF8B6336;
+        ctx.fill(bx+49,by+44,bx+bookW-49,by+47,goldDark);
+        ctx.fill(bx+49,by+47,bx+bookW-49,by+49,gold);
+        ctx.fill(bx+49,by+bookH-55,bx+bookW-49,by+bookH-52,goldDark);
+        ctx.fill(bx+49,by+bookH-52,bx+bookW-49,by+bookH-50,gold);
+        ctx.fill(bx+49,by+44,bx+52,by+72,goldDark);
+        ctx.fill(bx+49,by+44,bx+77,by+47,goldDark);
+        ctx.fill(bx+bookW-52,by+44,bx+bookW-49,by+72,goldDark);
+        ctx.fill(bx+bookW-77,by+44,bx+bookW-49,by+47,goldDark);
+        ctx.fill(bx+49,by+bookH-72,bx+52,by+bookH-44,goldDark);
+        ctx.fill(bx+49,by+bookH-47,bx+77,by+bookH-44,goldDark);
+        ctx.fill(bx+bookW-52,by+bookH-72,bx+bookW-49,by+bookH-44,goldDark);
+        ctx.fill(bx+bookW-77,by+bookH-47,bx+bookW-49,by+bookH-44,goldDark);
+
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("LEGENDS: REBORN"),
+                width/2,by+62,0xFFE7D3A3);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("БЕСТИАРИЙ"),
+                width/2,by+88,0xFFFFE6B7);
+        ctx.fill(width/2-57,by+105,width/2+57,by+107,gold);
+        ctx.fill(width/2-37,by+109,width/2+37,by+111,goldDark);
+
+        // A small blocky forest-wisp emblem, drawn like a vanilla pixel sprite.
+        int cx=width/2, cy=by+bookH/2-3;
+        ctx.fill(cx-39,cy-12,cx-24,cy+18,0xFF254D48);
+        ctx.fill(cx+24,cy-12,cx+39,cy+18,0xFF254D48);
+        ctx.fill(cx-34,cy-20,cx-22,cy+8,0xFF4F9B83);
+        ctx.fill(cx+22,cy-20,cx+34,cy+8,0xFF4F9B83);
+        ctx.fill(cx-20,cy-25,cx+20,cy+22,0xFF285D55);
+        ctx.fill(cx-15,cy-31,cx+15,cy+16,0xFF69BDA2);
+        ctx.fill(cx-10,cy-35,cx+10,cy+10,0xFF8AD7B8);
+        ctx.fill(cx-9,cy-18,cx-4,cy-12,0xFF193C3B);
+        ctx.fill(cx+4,cy-18,cx+9,cy-12,0xFF193C3B);
+        ctx.fill(cx-14,cy+18,cx-7,cy+29,0xFF3C7969);
+        ctx.fill(cx+7,cy+18,cx+14,cy+29,0xFF3C7969);
+        ctx.fill(cx-2,cy-4,cx+2,cy+1,0xFFD7F6D6);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("СУЩЕСТВА  ·  РЕЛИКВИИ  ·  ТАЙНЫ"),
+                width/2,by+bookH-79,0xFFD9C093);
+
+        int buttonY=by+bookH-45;
+        boolean hover=mouseX>=bx+bookW/2-92 && mouseX<=bx+bookW/2+92
+                && mouseY>=buttonY-4 && mouseY<=buttonY+18;
+        ctx.fill(bx+bookW/2-94,buttonY-4,bx+bookW/2+94,buttonY+20,hover?0xFFB48A52:0xFF7C5835);
+        ctx.fill(bx+bookW/2-90,buttonY,bx+bookW/2+90,buttonY+16,0xFF3A2519);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("НАЖМИ, ЧТОБЫ ОТКРЫТЬ"),
+                width/2,buttonY+5,0xFFFFE6B7);
     }
 
     /** The journal uses the real registered item models so every page shows the exact item it describes. */
@@ -126,6 +192,10 @@ public final class FieldGuideScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
+        if (coverPage) {
+            renderCover(ctx, mouseX, mouseY);
+            return;
+        }
         int px = left(), py = top(), pw = panelWidth(), ph = panelHeight();
         int lw = listWidth();
         ctx.fill(px - 3, py - 3, px + pw + 3, py + ph + 3, 0xE0090706);
@@ -224,6 +294,10 @@ public final class FieldGuideScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        if (coverPage) {
+            coverPage = false;
+            return true;
+        }
         int px = left(), py = top(), pw = panelWidth(), lw = listWidth();
         int tabGap = 3;
         int tabW = (pw - 34 - tabGap * (TABS.length - 1)) / TABS.length;
