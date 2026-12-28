@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "minecraft:item/oak_sapling"
+    "layer0": "legends_reborn_core:item/druid_sigil"
   }
 }
