@@ -21,7 +21,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '0.8.0'
+version = '0.9.0'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -50,10 +50,11 @@ tasks.register('generateLegendsTextures') {
         def glow = { Graphics2D gg, Number cx, Number cy, Number radius, Color c ->
             double gx=cx.doubleValue(), gy=cy.doubleValue()
             float gr=radius.floatValue()
-            Color mid = new Color(c.red, c.green, c.blue, Math.max(0, (int)(c.alpha * 0.32)))
+            Color core = new Color(c.red, c.green, c.blue, Math.max(0, (int)(c.alpha * 0.58)))
+            Color mid = new Color(c.red, c.green, c.blue, Math.max(0, (int)(c.alpha * 0.18)))
             Color clear = new Color(c.red, c.green, c.blue, 0)
             gg.setPaint(new RadialGradientPaint(new Point2D.Double(gx, gy), gr,
-                    [0.0f, 0.48f, 1.0f] as float[], [c, mid, clear] as Color[]))
+                    [0.0f, 0.48f, 1.0f] as float[], [core, mid, clear] as Color[]))
             gg.fill(new Ellipse2D.Double(gx-gr, gy-gr, gr*2, gr*2))
         }
         def poly = { Graphics2D gg, List points, Paint paint, Color outline, Number width ->
@@ -162,11 +163,12 @@ tasks.register('generateLegendsTextures') {
             glow(gg,91,69,13f,new Color(255,255,255,115))
         }
         def drawIcon = { String kind ->
-            BufferedImage image = new BufferedImage(256,256,BufferedImage.TYPE_INT_ARGB)
+            BufferedImage image = new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB)
             Graphics2D g=image.createGraphics()
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON)
-            g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_QUALITY)
-            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,RenderingHints.VALUE_STROKE_PURE)
+            g.scale(0.25d,0.25d)
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF)
+            g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_SPEED)
+            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,RenderingHints.VALUE_STROKE_NORMALIZE)
             Color purple = new Color(166,84,255)
             glow(g,128,133,104f,new Color(101,59,201,60))
             if(kind=='runic_pickaxe') {
@@ -329,10 +331,10 @@ tasks.register('generateLegendsTextures') {
             }
             long seed=(long)kind.hashCode()
             Random random=new Random(seed)
-            for(int i=0;i<55;i++) {
-                int x=30+random.nextInt(196), y=28+random.nextInt(200), alpha=24+random.nextInt(60)
+            for(int i=0;i<12;i++) {
+                int x=30+random.nextInt(196), y=28+random.nextInt(200), alpha=16+random.nextInt(28)
                 g.setColor(new Color(235,224,201,alpha))
-                g.fill(new Ellipse2D.Double(x,y,1.2+random.nextDouble()*2.2,1.2+random.nextDouble()*2.2))
+                g.fill(new Ellipse2D.Double(x,y,2.0,2.0))
             }
             g.dispose()
             image
@@ -346,19 +348,19 @@ tasks.register('generateLegendsTextures') {
         ]
         files.each { filename ->
             BufferedImage baseImage=drawIcon(filename)
-            if(baseImage.width!=256 || baseImage.height!=256) throw new GradleException("Invalid icon size for " + filename)
+            if(baseImage.width!=64 || baseImage.height!=64) throw new GradleException("Invalid icon size for " + filename)
             int frames=16
             BufferedImage animated=new BufferedImage(256,256*frames,BufferedImage.TYPE_INT_ARGB)
             for(int frame=0;frame<frames;frame++) {
                 BufferedImage frameImage=new BufferedImage(256,256,BufferedImage.TYPE_INT_ARGB)
                 Graphics2D fg=frameImage.createGraphics()
-                fg.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON)
-                fg.drawImage(baseImage,0,0,null)
+                fg.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+                fg.drawImage(baseImage,0,0,256,256,null)
                 float shift=-55f+(frame/(float)frames)*370f
                 fg.setComposite(AlphaComposite.SrcAtop)
                 fg.setPaint(new LinearGradientPaint(new Point2D.Double((double)shift-52.0d,0.0d),new Point2D.Double((double)shift+52.0d,256.0d),
                         [0f,0.42f,0.58f,1f] as float[],
-                        [new Color(255,255,255,0),new Color(255,255,255,10),new Color(255,255,255,76),new Color(255,255,255,0)] as Color[]))
+                        [new Color(255,255,255,0),new Color(255,255,255,4),new Color(255,255,255,34),new Color(255,255,255,0)] as Color[]))
                 fg.fillRect(0,0,256,256)
                 fg.dispose()
                 Graphics2D out=animated.createGraphics()
