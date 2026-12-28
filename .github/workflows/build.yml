@@ -22,9 +22,12 @@ jobs:
           gradle-version: '8.6'
       - name: Build remapped mod
         run: gradle build --stacktrace
+      - name: Read mod version
+        id: mod-version
+        run: echo "version=$(sed -n \"s/^version = '\\(.*\\)'/\\1/p\" build.gradle | head -n1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: legends-reborn-core-1.1.2
+          name: legends-reborn-core-${{ steps.mod-version.outputs.version }}
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
