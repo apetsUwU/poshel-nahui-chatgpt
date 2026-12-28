@@ -20,7 +20,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.6'
-      - name: Build remapped mod
+      - name: Build and verify remapped mod
         run: gradle build --stacktrace
       - name: Read mod version
         id: mod-version
