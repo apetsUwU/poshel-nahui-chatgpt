@@ -1,4 +1,17 @@
 {
   "key.legends_reborn_core.cast": "Применить способность",
-  "category.legends_reborn_core": "LEGENDS: Reborn"
+  "category.legends_reborn_core": "LEGENDS: Reborn",
+  "itemGroup.legends_reborn_core.adventurers": "LEGENDS: Reborn",
+  "item.legends_reborn_core.rune_shard": "Осколок руны",
+  "item.legends_reborn_core.mana_crystal": "Кристалл маны",
+  "item.legends_reborn_core.wayfinder_charm": "Талисман следопыта",
+  "item.legends_reborn_core.wisp_berry": "Ягода огонька",
+  "item.legends_reborn_core.warrior_sigil": "Знак воина",
+  "item.legends_reborn_core.archer_sigil": "Знак лучника",
+  "item.legends_reborn_core.mage_sigil": "Знак мага",
+  "item.legends_reborn_core.assassin_sigil": "Знак ассасина",
+  "item.legends_reborn_core.paladin_sigil": "Знак паладина",
+  "item.legends_reborn_core.druid_sigil": "Знак друида",
+  "item.legends_reborn_core.forest_wisp_spawn_egg": "Яйцо призыва лесного огонька",
+  "entity.legends_reborn_core.forest_wisp": "Лесной огонёк"
 }
