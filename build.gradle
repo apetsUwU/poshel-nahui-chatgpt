@@ -323,7 +323,7 @@ tasks.register('generateLegendsTextures') {
                 put(3,4+(((int)talentIndex/2)%8),palette[1])
                 int flicker=frame%2==0?palette[2]:palette[1]
                 int sparkleX=2+(Math.abs((int)id.hashCode()+(int)frame*3)%12)
-                int sparkleY=2+(Math.abs(((int)id.hashCode()/5)+(int)frame*4)%12)
+                int sparkleY=2+(Math.abs(((int)id.hashCode()).intdiv(5)+(int)frame*4)%12)
                 put(sparkleX,sparkleY,flicker)
                 put(15-sparkleX,15-sparkleY,frame%2==0?0xBFFFFFFF:0x70707090)
             }
