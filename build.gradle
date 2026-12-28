@@ -21,7 +21,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.0.1'
+version = '1.0.2'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -476,32 +476,26 @@ tasks.register('generateLegendsTextures') {
             for(int v=0;v<32;v++) for(int u=0;u<64;u++) {
                 int br=83, bg=105, bb=126
                 if(layer==1) {
-                    if(v<16) { br=111; bg=130; bb=148 }             // helmet UV area
-                    else if(u<16) { br=66; bg=84; bb=104 }          // boots
-                    else if(u<40) { br=91; bg=113; bb=134 }         // torso
-                    else if(u<56) { br=75; bg=96; bb=117 }          // arms
+                    if(v<16) { br=94; bg=112; bb=130 }             // helmet UV area
+                    else if(u<16) { br=82; bg=100; bb=119 }          // boots
+                    else if(u<40) { br=91; bg=109; bb=128 }         // torso
+                    else if(u<56) { br=86; bg=104; bb=123 }          // arms
                 } else {
-                    if(v<16) { br=76; bg=96; bb=118 }               // waist/back faces
-                    else if(u<32) { br=85; bg=105; bb=126 }         // first leg
-                    else { br=72; bg=92; bb=114 }                   // second leg
+                    if(v<16) { br=88; bg=106; bb=125 }               // waist/back faces
+                    else if(u<32) { br=89; bg=107; bb=126 }         // first leg
+                    else { br=84; bg=102; bb=121 }                   // second leg
                 }
 
-                // Soft directional shading, like vanilla iron: same steel material across each UV island.
-                int light=(v<5?14:(v<12?7:(v>26?-12:(v>21?-5:0))))
-                if(u<3 || u>60) light-=4
+                // Soft top-left lighting and a compact vanilla-like steel palette; no checker or grid pattern.
+                int light=(v<5?13:(v<12?6:(v>26?-10:(v>21?-4:0))))
+                if(u<2 || u>61) light-=3
                 int r=Math.max(0,Math.min(255,br+light))
                 int g=Math.max(0,Math.min(255,bg+light))
                 int bl=Math.max(0,Math.min(255,bb+light))
 
-                // Only the major UV panel borders are separated; avoid repeated grid seams.
-                boolean seam=(u==16 || u==40 || u==56 || v==16)
-                if(seam) { r=Math.max(0,r-23); g=Math.max(0,g-24); bl=Math.max(0,bl-25) }
-                boolean bevel=(u==15 || u==39 || u==55 || v==15)
-                if(bevel) { r=Math.min(255,r+13); g=Math.min(255,g+14); bl=Math.min(255,bl+15) }
-
-                // One small violet rune on the chest area, not scattered across the armor atlas.
+                // A single small violet rune identifies the set without breaking the metal surface.
                 if(layer==1 && u>=25 && u<=27 && v>=20 && v<=23) {
-                    r=116; g=73; bl=166
+                    r=116; g=78; bl=158
                 }
                 int color=(0xFF<<24)|(r<<16)|(g<<8)|bl
                 base.setRGB(u,v,color)
