@@ -21,7 +21,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '0.9.0'
+version = '1.0.0'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -172,22 +172,42 @@ tasks.register('generateLegendsTextures') {
             Color purple = new Color(166,84,255)
             glow(g,128,133,104f,new Color(101,59,201,60))
             if(kind=='runic_pickaxe') {
-                shaft(g,119,221,151,72)
-                poly(g,[[25,63],[58,39],[102,49],[130,36],[157,50],[202,37],[232,58],[215,79],[183,75],[157,94],[128,78],[97,94],[73,77],[41,84]],
-                        new GradientPaint(28,38,new Color(246,249,255),125,101,new Color(53,78,105)),new Color(17,22,34),7f)
-                poly(g,[[37,62],[76,52],[112,62],[128,52],[148,64],[185,50],[216,60],[179,67],[156,82],[128,69],[98,83],[74,68]],
-                        new GradientPaint(40,48,new Color(245,252,255),170,91,new Color(91,113,139)),new Color(173,190,205),2f)
-                line(g,47,63,91,60,new Color(255,255,255,210),3f); line(g,166,61,207,54,new Color(255,255,255,195),3f)
-                poly(g,[[115,58],[128,46],[143,58],[140,78],[128,88],[115,77]],
-                        new GradientPaint(115,49,new Color(245,215,255),144,86,new Color(88,39,174)),new Color(32,22,62),4f)
-                gem(g,119,54,18,23,new Color(192,111,255))
+                // Vanilla-style pickaxe: straight centred wooden handle, horizontal head, simple steel values.
+                poly(g,[[76,226],[94,232],[145,78],[128,72]],new Color(35,25,22),new Color(16,14,19),5f)
+                poly(g,[[81,221],[91,225],[140,81],[131,77]],new Color(139,91,51),null,1f)
+                line(g,83,217,91,220,new Color(199,148,91),4f)
+                line(g,103,168,113,171,new Color(76,47,31),4f)
+                line(g,113,133,123,136,new Color(76,47,31),4f)
+                poly(g,[[24,60],[48,45],[86,47],[111,56],[139,56],[165,47],[204,45],[232,60],[214,80],[184,75],[157,88],[129,78],[101,88],[73,77],[41,82]],
+                    new Color(49,62,77),new Color(15,18,27),7f)
+                poly(g,[[37,59],[55,51],[87,53],[112,63],[139,63],[164,53],[198,52],[218,61],[207,69],[182,68],[156,80],[129,70],[101,80],[75,69],[49,73]],
+                    new Color(151,166,178),null,1f)
+                poly(g,[[45,55],[64,51],[91,55],[111,64],[138,64],[163,55],[194,53],[208,59],[181,60],[155,71],[129,64],[102,72],[77,63],[51,66]],
+                    new Color(191,203,210),null,1f)
+                line(g,49,56,86,55,new Color(232,239,239),4f)
+                line(g,170,56,205,54,new Color(218,229,234),4f)
+                poly(g,[[116,56],[129,49],[143,56],[140,77],[129,84],[117,76]],
+                    new Color(53,38,77),new Color(17,17,28),4f)
+                poly(g,[[122,57],[130,53],[138,58],[136,70],[129,75],[122,69]],
+                    new Color(153,89,222),null,1f)
             } else if(kind=='runic_shovel') {
-                shaft(g,156,35,102,205)
-                poly(g,[[67,161],[93,177],[118,211],[114,239],[88,232],[60,194]],
-                        new GradientPaint(60,163,new Color(234,241,248),114,236,new Color(57,78,104)),new Color(17,22,34),7f)
-                poly(g,[[72,174],[95,186],[107,218],[91,224],[70,194]],
-                        new GradientPaint(70,174,new Color(245,251,255),104,220,new Color(87,111,139)),new Color(163,184,199),2f)
-                gem(g,79,185,23,30,new Color(175,104,255))
+                // Blade points up; the straight handle joins its narrow lower socket and stays centred.
+                poly(g,[[75,230],[94,237],[160,91],[143,82]],new Color(35,25,22),new Color(16,14,19),5f)
+                poly(g,[[81,225],[91,229],[154,92],[146,88]],new Color(139,91,51),null,1f)
+                line(g,84,219,92,222,new Color(199,148,91),4f)
+                line(g,103,171,113,175,new Color(76,47,31),4f)
+                line(g,122,128,132,132,new Color(76,47,31),4f)
+                poly(g,[[116,25],[164,25],[193,46],[188,72],[158,102],[133,92],[111,70],[105,48]],
+                    new Color(43,57,72),new Color(15,18,27),7f)
+                poly(g,[[121,32],[160,32],[184,49],[179,69],[156,91],[136,83],[118,64],[114,48]],
+                    new Color(145,162,177),null,1f)
+                poly(g,[[123,34],[159,34],[178,49],[171,55],[138,49],[117,51]],
+                    new Color(196,208,215),null,1f)
+                line(g,122,37,157,36,new Color(232,239,239),4f)
+                poly(g,[[135,81],[158,91],[147,106],[132,99]],
+                    new Color(59,42,83),new Color(19,17,29),4f)
+                poly(g,[[138,84],[153,91],[145,99],[136,95]],
+                    new Color(153,89,222),null,1f)
             } else if(kind=='runic_helmet') {
                 glow(g,128,139,92f,new Color(124,76,255,92))
                 poly(g,[[49,93],[63,53],[107,30],[149,30],[193,55],[207,93],[194,182],[160,217],[128,229],[95,217],[62,182]],
@@ -447,32 +467,55 @@ tasks.register('generateLegendsTextures') {
             ImageIO.write(sheet,'png',new File(talentRoot,id+'.png'))
         }
 
-        // Runic armour UV textures: layered steel panels, bevel lines and glowing gold seams.
+        // Vanilla 64x32 humanoid UV sheets, recoloured with a restrained runic-steel palette.
+        // Generate at the classic UV layout first, then upscale 4x with nearest-neighbour sampling.
         def armorRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/models/armor').asFile
         armorRoot.mkdirs()
         [1,2].each { layer ->
-            // 4x native UV resolution (256x128) with directional steel shading, inset plates and rune seams.
-            def armor=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB)
-            for(int yy=0;yy<128;yy++) for(int xx=0;xx<256;xx++) {
-                int u=xx.intdiv(4), v=yy.intdiv(4)
-                int panel=(u.intdiv(8)+v.intdiv(8)+layer)%4
-                int baseR=[39,62,91,49][panel], baseG=[53,78,108,66][panel], baseB=[73,99,132,91][panel]
-                int bevel=(u%8)*3-(v%8)*2
-                int r=Math.max(0,Math.min(255,baseR+bevel))
-                int g=Math.max(0,Math.min(255,baseG+bevel))
-                int bl=Math.max(0,Math.min(255,baseB+bevel))
-                boolean darkSeam=(v%8==0 || u%16==0)
-                boolean rim=(u%16==7 && v%8>1) || (v%8==7 && u%16>2)
-                boolean rune=((u+v*2+layer*5)%29<2 && v%8>=2 && v%8<=6) ||
-                             ((u%16==7 || u%16==8) && v%8>=3 && v%8<=5)
-                boolean glint=((u*13+v*7+layer*11)%23==0)
-                if(darkSeam) { r=17; g=25; bl=38 }
-                if(rim) { r=211; g=177; bl=107 }
-                if(rune) { r=142; g=91; bl=230 }
-                if(glint && !darkSeam) { r=Math.min(255,r+32); g=Math.min(255,g+35); bl=Math.min(255,bl+39) }
-                int color=(0xFF<<24)|(r<<16)|(g<<8)|bl
-                armor.setRGB(xx,yy,color)
+            def base=new BufferedImage(64,32,BufferedImage.TYPE_INT_ARGB)
+            for(int v=0;v<32;v++) for(int u=0;u<64;u++) {
+                int br=83, bg=105, bb=126
+                if(layer==1) {
+                    if(v<16) { br=111; bg=130; bb=148 }             // helmet UV area
+                    else if(u<16) { br=66; bg=84; bb=104 }          // boots
+                    else if(u<40) { br=91; bg=113; bb=134 }         // torso
+                    else if(u<56) { br=75; bg=96; bb=117 }          // arms
+                } else {
+                    if(v<16) { br=76; bg=96; bb=118 }               // waist/back faces
+                    else if(u<32) { br=85; bg=105; bb=126 }         // first leg
+                    else { br=72; bg=92; bb=114 }                   // second leg
+                }
+
+                // One consistent light source from upper-left; no checkerboards or random speckles.
+                int light=(v<4?18:(v<9?9:(v>27?-17:(v>21?-8:0))))
+                if(u%16<=1) light+=8
+                if(u%16>=14) light-=12
+                int r=Math.max(0,Math.min(255,br+light))
+                int g=Math.max(0,Math.min(255,bg+light))
+                int b=Math.max(0,Math.min(255,bb+light))
+
+                // Narrow dark seams and one-pixel steel highlights follow the cuboid panel edges.
+                boolean seam=(u%16==0 && v%8>0) || (v%8==0 && u%16>1)
+                if(seam) { r=34; g=46; b=62 }
+                boolean edgeLight=(u%16==1 && v%8>1) || (v%8==1 && u%16>2)
+                if(edgeLight) { r=Math.min(255,r+23); g=Math.min(255,g+24); b=Math.min(255,b+25) }
+
+                // Restrained violet identity mark, limited to a small panel rather than scattered pixels.
+                if(layer==1 && u>=25 && u<=27 && v>=20 && v<=23) {
+                    r=116; g=73; b=166
+                }
+                if(layer==2 && u>=29 && u<=34 && v==17) {
+                    r=145; g=103; b=64
+                }
+                int color=(0xFF<<24)|(r<<16)|(g<<8)|b
+                base.setRGB(u,v,color)
             }
+            def armor=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB)
+            Graphics2D ag=armor.createGraphics()
+            ag.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+            ag.drawImage(base,0,0,256,128,null)
+            ag.dispose()
+            if(armor.width!=256 || armor.height!=128) throw new GradleException("Invalid vanilla UV armour sheet")
             ImageIO.write(armor,'png',new File(armorRoot,'runic_layer_'+layer+'.png'))
         }
     }
