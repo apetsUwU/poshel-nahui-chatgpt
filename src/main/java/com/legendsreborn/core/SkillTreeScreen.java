@@ -27,6 +27,12 @@ public final class SkillTreeScreen extends Screen {
     }
     @Override public boolean shouldPause() { return false; }
 
+    private float uiScale() {
+        float byWidth = (width - 20.0F) / (W + 10.0F);
+        float byHeight = (height - 20.0F) / (H + 10.0F);
+        return Math.max(0.25F, Math.min(1.0F, Math.min(byWidth, byHeight)));
+    }
+
     private String className() {
         return switch(classId) {
             case "warrior" -> "ВОИН"; case "archer" -> "ЛУЧНИК"; case "mage" -> "МАГ";
@@ -38,7 +44,13 @@ public final class SkillTreeScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
-        int x=(width-W)/2, y=(height-H)/2;
+        float scale=uiScale();
+        float left=(width-W*scale)/2.0F, top=(height-H*scale)/2.0F;
+        int mx=(int)((mouseX-left)/scale), my=(int)((mouseY-top)/scale);
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(left,top,0.0F);
+        ctx.getMatrices().scale(scale,scale,1.0F);
+        int x=0, y=0;
         ctx.fill(x-5,y-5,x+W+5,y+H+5,0xE00A0810);
         ctx.fill(x,y,x+W,y+H,0xFF241A31);
         ctx.fill(x+3,y+3,x+W-3,y+H-3,0xFF9B7146);
@@ -80,17 +92,21 @@ public final class SkillTreeScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer,"Открывает новые пассивные усиления на уровнях 1 / 5 / 10 / 15.",
                 x+18,y+H-24,0xFFBFAFCD);
         ctx.drawTextWithShadow(textRenderer,"ESC — закрыть",x+W-95,y+H-24,0xFFFFD98A);
-        super.render(ctx,mouseX,mouseY,delta);
+        super.render(ctx,mx,my,delta);
+        ctx.getMatrices().pop();
     }
 
     @Override
     public boolean mouseClicked(double mouseX,double mouseY,int button){
         if(button==0&&!classId.isEmpty()){
-            int x=(width-W)/2,y=(height-H)/2;
+            float scale=uiScale();
+            double left=(width-W*scale)/2.0, top=(height-H*scale)/2.0;
+            double mx=(mouseX-left)/scale, my=(mouseY-top)/scale;
+            int x=0,y=0;
             List<SkillTreeData.Node> nodes=SkillTreeData.nodes(classId);
             for(int col=0;col<3;col++) for(int row=0;row<4;row++){
                 int idx=col*4+row,nx=x+17+col*198,ny=y+97+row*69;
-                if(mouseX>=nx&&mouseX<=nx+184&&mouseY>=ny&&mouseY<=ny+62){
+                if(mx>=nx&&mx<=nx+184&&my>=ny&&my<=ny+62){
                     boolean learned=(learnedMask&(1<<idx))!=0;
                     boolean prereq=row==0||(learnedMask&(1<<(idx-1)))!=0;
                     SkillTreeData.Node node=nodes.get(idx);

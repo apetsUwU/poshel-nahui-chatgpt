@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RMR",
+    "GEG",
+    "RMR"
+  ],
+  "key": {
+    "R": {
+      "item": "legends_reborn_core:rune_shard"
+    },
+    "M": {
+      "item": "legends_reborn_core:mana_crystal"
+    },
+    "G": {
+      "item": "minecraft:glass_bottle"
+    },
+    "E": {
+      "item": "legends_reborn_core:monster_essence"
+    }
+  },
+  "result": {
+    "item": "legends_reborn_core:guardian_elixir",
+    "count": 1
+  }
+}

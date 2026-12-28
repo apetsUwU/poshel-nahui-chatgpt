@@ -32,6 +32,23 @@ public final class LegendsItems {
             new LoreItem(new Item.Settings().food(new FoodComponent.Builder()
                     .hunger(4).saturationModifier(0.5F).build()),
                     "Съедобная ягода лесных огоньков.", "Восстанавливает голод."));
+    public static final Item MONSTER_ESSENCE = register("monster_essence",
+            new LoreItem(new Item.Settings(), "Сгусток энергии побеждённого чудовища.",
+                    "Выпадает с враждебных существ и используется в рецептах настоев."));
+    public static final Item HEALING_DRAUGHT = register("healing_draught",
+            new AdventurerConsumableItem(new Item.Settings().maxCount(8), 6.0F,
+                    new String[]{"Алхимический настой из ягод огонька.", "ПКМ: мгновенно лечит и ускоряет восстановление."},
+                    new AdventurerConsumableItem.Boost(StatusEffects.REGENERATION, 5, 0, "Регенерация I")));
+    public static final Item MANA_TONIC = register("mana_tonic",
+            new AdventurerConsumableItem(new Item.Settings().maxCount(8), 0.0F,
+                    new String[]{"Напиток для восстановления магического ритма.", "ПКМ: ускоряет действия и восстановление."},
+                    new AdventurerConsumableItem.Boost(StatusEffects.HASTE, 30, 0, "Спешка I"),
+                    new AdventurerConsumableItem.Boost(StatusEffects.REGENERATION, 10, 0, "Регенерация I")));
+    public static final Item GUARDIAN_ELIXIR = register("guardian_elixir",
+            new AdventurerConsumableItem(new Item.Settings().maxCount(8), 0.0F,
+                    new String[]{"Крепкий настой защитной алхимии.", "ПКМ: временная защита и дополнительные сердца."},
+                    new AdventurerConsumableItem.Boost(StatusEffects.RESISTANCE, 20, 0, "Сопротивление I"),
+                    new AdventurerConsumableItem.Boost(StatusEffects.ABSORPTION, 15, 0, "Поглощение I")));
     public static final Item WARRIOR_SIGIL = register("warrior_sigil", new LoreItem(new Item.Settings(),
             "Знак пути воина.", "Класс выбирается командой /legends choose warrior."));
     public static final Item ARCHER_SIGIL = register("archer_sigil", new LoreItem(new Item.Settings(),
@@ -67,6 +84,10 @@ public final class LegendsItems {
                             entries.add(RUNE_SHARD);
                             entries.add(MANA_CRYSTAL);
                             entries.add(WISP_BERRY);
+                            entries.add(MONSTER_ESSENCE);
+                            entries.add(HEALING_DRAUGHT);
+                            entries.add(MANA_TONIC);
+                            entries.add(GUARDIAN_ELIXIR);
                             entries.add(WARRIOR_SIGIL);
                             entries.add(ARCHER_SIGIL);
                             entries.add(MAGE_SIGIL);

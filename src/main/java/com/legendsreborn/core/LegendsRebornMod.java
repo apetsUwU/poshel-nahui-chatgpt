@@ -210,9 +210,16 @@ public class LegendsRebornMod implements ModInitializer {
             if (damageSource.getAttacker() instanceof ServerPlayerEntity player
                     && getClass(player) != null
                     && entity.getType().getSpawnGroup() == SpawnGroup.MONSTER) {
-                int reward = (entity.getType() == EntityType.ENDER_DRAGON || entity.getType() == EntityType.WITHER) ? 250
-                        : (entity.getType() == EntityType.WARDEN ? 150 : 12);
+                boolean elite = entity.getType() == EntityType.ENDER_DRAGON
+                        || entity.getType() == EntityType.WITHER
+                        || entity.getType() == EntityType.WARDEN;
+                int reward = elite
+                        ? (entity.getType() == EntityType.WARDEN ? 150 : 250) : 12;
                 addRpgXp(player, reward);
+                if (elite || player.getRandom().nextFloat() < 0.22F) {
+                    player.giveItemStack(new ItemStack(LegendsItems.MONSTER_ESSENCE));
+                    player.sendMessage(Text.literal("§5+ Эссенция чудовища"), true);
+                }
             }
         });
     }
@@ -230,6 +237,10 @@ public class LegendsRebornMod implements ModInitializer {
                     || hasItem(player, LegendsItems.PALADIN_SIGIL) || hasItem(player, LegendsItems.DRUID_SIGIL)) discover(player, 16);
             if (getClass(player) != null) discover(player, 64);
             if (hasItem(player, LegendsItems.CLASS_REFORGING_SIGIL)) discover(player, 128);
+            if (hasItem(player, LegendsItems.MONSTER_ESSENCE)) discover(player, 256);
+            if (hasItem(player, LegendsItems.HEALING_DRAUGHT)) discover(player, 512);
+            if (hasItem(player, LegendsItems.MANA_TONIC)) discover(player, 1024);
+            if (hasItem(player, LegendsItems.GUARDIAN_ELIXIR)) discover(player, 2048);
             if (!player.getWorld().getEntitiesByType(LegendsEntities.FOREST_WISP,
                     player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 32);
             for (Skill skill : SKILLS) {

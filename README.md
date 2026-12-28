@@ -1,48 +1,42 @@
-# LEGENDS: Reborn Core 0.5.0
+# LEGENDS: Reborn Core 0.6.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
-## What's in this build
+## Included
 
-- Six playable classes: Warrior, Archer, Mage, Assassin, Paladin and Druid.
-- A first-join class selection screen showing each class's starting talent branches and active ability.
-- **72 passive talents**: 12 per class, arranged into three branches. Talent tiers unlock at RPG levels 1, 5, 10 and 15; each branch must be developed in order.
-- Three starting talent points and one new point per RPG level.
-- RPG experience from defeating hostile mobs; Wither and Ender Dragon award extra experience.
-- **B** opens the talent tree. Click an available node to learn it. The server validates level, points and prerequisites.
-- **R** activates the selected class ability. Both keybinds can be changed in Minecraft Controls.
-- The **Полевой журнал** is an illustrated in-game book. Right-click it to read entries; new pages unlock as you collect mod items or encounter the Forest Wisp.
-- Original, more detailed 32×32 pixel-art item textures generated during the Gradle build.
-- The Forest Wisp is still a peaceful Allay-based prototype creature; its custom model and unique AI are future work.
+- Six playable classes with first-join class selection.
+- Responsive class selection, talent tree and field journal screens that scale to the available GUI resolution.
+- **72 passive talents**: 12 per class, split into three branches; tiers open at RPG levels 1, 5, 10 and 15.
+- RPG experience from defeating hostile mobs, with extra rewards from elite enemies and bosses.
+- **B** opens the talent tree; **R** activates the class ability. Both keybinds can be changed in Controls.
+- An illustrated discovery-based **Полевой журнал** with paged entries and separate sections.
+- **Four new items**: Monster Essence, Healing Draught, Mana Tonic and Guardian Elixir.
+- Monster Essence drops from hostile mobs (22% chance) and is guaranteed by elite enemies.
+- Three new crafting recipes for the draught and tonics.
+- Detailed original 32×32 pixel-art item textures generated during the Gradle build.
+- One-time class respecialization through the expensive Class Reforging Sigil (4 Netherite Ingots, 4 Echo Shards, 1 Nether Star).
 
-## Changing class
+## New consumables
 
-Your first class is selected when you enter a world for the first time. To change it later, craft a **Печать перемены** using:
+- **Лечебный настой** — right-click restores 6 health and grants Regeneration I for 5 seconds.
+- **Тоник маны** — right-click grants Haste I for 30 seconds and Regeneration I for 10 seconds.
+- **Эликсир хранителя** — right-click grants Resistance I for 20 seconds and Absorption I for 15 seconds.
+- **Эссенция чудовища** — crafting ingredient dropped by hostile creatures.
 
-- 4 Netherite Ingots
-- 4 Echo Shards
-- 1 Nether Star
+## Controls and progression
 
-Right-click the sigil and choose a new class. The sigil is consumed and the change is allowed **once per player, per world**. The command /legends respec has been removed; class changes require the crafted item.
+- First time you enter a world without a chosen class, select one in the class screen.
+- Press **B** to open the talent tree. There are 12 nodes in three branches for every class.
+- Nodes require the matching RPG level, talent points and the previous node in that branch.
+- Defeat hostile mobs to earn RPG XP and points.
+- Right-click the **Полевой журнал** to read discovered entries. New pages unlock as you collect mod items or meet the Forest Wisp.
+- Right-click the **Печать перемены** to choose a new class. It is consumed and can be used once per player per world.
 
-## Items in this build
-
-- **Талисман следопыта** — right-click for 45 seconds of night vision and 12 seconds of speed; consumed on use.
-- **Ягода огонька** — food that restores hunger.
-- **Осколок руны** and **Кристалл маны** — reserved crafting materials; their future recipes are not implemented yet.
-- **Знаки классов** — collectible symbols for the six paths; the class is chosen in the first-join menu.
-- **Полевой журнал** — opens the discovery-based field guide.
-- **Печать перемены** — the one-time class change item.
-
-## Install and test
+## Install
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
-2. Put legends-reborn-core-0.5.0.jar in the instance's mods folder.
-3. Launch the Fabric profile and enter a new or existing world without a chosen class.
-4. Choose a class in the first-join menu.
-5. Press **B** to open the talent tree; use the 3 starting points on available first-tier nodes.
-6. Defeat hostile mobs to gain RPG experience and unlock higher talent tiers.
-7. Right-click the **Полевой журнал** to read discovered entries.
-8. Craft **Печать перемены** only when you are certain you want to change your class.
+2. Remove older LEGENDS JAR files from the instance's `mods` folder.
+3. Put `legends-reborn-core-0.6.0.jar` in the folder.
+4. Launch the Fabric profile.
 
-This is still an early RPG prototype, not the complete planned modpack. Dungeons, equipment progression, a custom Forest Wisp model/AI, more creatures and additional dimensions are still on the roadmap.
+The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creature models, dungeons, equipment progression, additional dimensions and more unique enemies are future development work.

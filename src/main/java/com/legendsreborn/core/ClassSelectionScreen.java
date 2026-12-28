@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 import java.util.List;
 
-/** First-world class selection and the one-time respecialization menu. */
+/** Responsive first-world class selection and the one-time respecialization menu. */
 public final class ClassSelectionScreen extends Screen {
     private static final int W = 560;
     private static final int H = 340;
@@ -41,6 +41,12 @@ public final class ClassSelectionScreen extends Screen {
         this.respec = respec;
     }
 
+    private float uiScale() {
+        float byWidth = (width - 20.0F) / (W + 10.0F);
+        float byHeight = (height - 20.0F) / (H + 10.0F);
+        return Math.max(0.25F, Math.min(1.0F, Math.min(byWidth, byHeight)));
+    }
+
     @Override public boolean shouldPause() { return false; }
     @Override public boolean shouldCloseOnEsc() { return respec; }
 
@@ -53,8 +59,18 @@ public final class ClassSelectionScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
-        int x = (width - W) / 2;
-        int y = (height - H) / 2;
+        float scale = uiScale();
+        float left = (width - W * scale) / 2.0F;
+        float top = (height - H * scale) / 2.0F;
+        int mx = (int) ((mouseX - left) / scale);
+        int my = (int) ((mouseY - top) / scale);
+
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(left, top, 0.0F);
+        ctx.getMatrices().scale(scale, scale, 1.0F);
+
+        int x = 0;
+        int y = 0;
         ctx.fill(x - 5, y - 5, x + W + 5, y + H + 5, 0xE00B0812);
         ctx.fill(x, y, x + W, y + H, 0xFF21182D);
         ctx.fill(x + 3, y + 3, x + W - 3, y + H - 3, 0xFF987044);
@@ -74,7 +90,7 @@ public final class ClassSelectionScreen extends Screen {
             int cx = x + 12 + (i % 3) * 178;
             int cy = y + 55 + (i / 3) * 110;
             boolean chosen = i == selected;
-            boolean hover = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
+            boolean hover = mx >= cx && mx <= cx + cardW && my >= cy && my <= cy + cardH;
             ctx.fill(cx, cy, cx + cardW, cy + cardH, chosen ? 0xFFE9BA62 : (hover ? 0xFF9874C7 : 0xFF50465E));
             ctx.fill(cx + 2, cy + 2, cx + cardW - 2, cy + cardH - 2, chosen ? 0xFF3B2A4D : 0xFF282333);
             ctx.drawTextWithShadow(textRenderer, c.name(), cx + 9, cy + 8, chosen ? 0xFFFFE6A3 : 0xFFE4DDF0);
@@ -86,11 +102,21 @@ public final class ClassSelectionScreen extends Screen {
         ClassInfo current = CLASSES.get(selected);
         ctx.fill(x + 13, y + 280, x + W - 13, y + 304, 0xFF322743);
         ctx.drawTextWithShadow(textRenderer, "АКТИВНО: " + current.active(), x + 21, y + 288, 0xFFFFD98A);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(respec ? "ПОДТВЕРДИТЬ СМЕНУ" : "ВЫБРАТЬ КЛАСС"),
-                x + W - 102, y + 318, 0xFFFFE6A3);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(respec ? "ОТМЕНА · ESC" : "После выбора откроется древо талантов · B"),
-                x + W / 2 - 42, y + 318, 0xFFCFC2DD);
-        super.render(ctx, mouseX, mouseY, delta);
+        if (respec) {
+            ctx.fill(x + 14, y + 308, x + 125, y + 334, 0xFF594E68);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ОТМЕНА"),
+                    x + 69, y + 317, 0xFFFFFFFF);
+        } else {
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("После выбора откроется древо талантов · B"),
+                    x + W / 2 - 42, y + 318, 0xFFCFC2DD);
+        }
+        ctx.fill(x + W - 190, y + 308, x + W - 14, y + 334, 0xFF8761B0);
+        ctx.drawCenteredTextWithShadow(textRenderer,
+                Text.literal(respec ? "ПОДТВЕРДИТЬ СМЕНУ" : "ВЫБРАТЬ КЛАСС"),
+                x + W - 102, y + 317, 0xFFFFE6A3);
+
+        super.render(ctx, mx, my, delta);
+        ctx.getMatrices().pop();
     }
 
     private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int color, int maxLines) {
@@ -111,24 +137,28 @@ public final class ClassSelectionScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        int x = (width - W) / 2;
-        int y = (height - H) / 2;
+        float scale = uiScale();
+        float left = (width - W * scale) / 2.0F;
+        float top = (height - H * scale) / 2.0F;
+        double mx = (mouseX - left) / scale;
+        double my = (mouseY - top) / scale;
         for (int i = 0; i < CLASSES.size(); i++) {
-            int cx = x + 12 + (i % 3) * 178;
-            int cy = y + 55 + (i / 3) * 110;
-            if (mouseX >= cx && mouseX <= cx + 174 && mouseY >= cy && mouseY <= cy + 104) {
+            int cx = 12 + (i % 3) * 178;
+            int cy = 55 + (i / 3) * 110;
+            if (mx >= cx && mx <= cx + 174 && my >= cy && my <= cy + 104) {
                 selected = i;
                 return true;
             }
         }
-        if (mouseY >= y + 308 && mouseY <= y + 336) {
-            if (respec && mouseX < x + W - 220) { close(); return true; }
-            if (mouseX >= x + W - 220) {
-                PacketByteBuf data = PacketByteBufs.create();
-                data.writeString(CLASSES.get(selected).id());
-                ClientPlayNetworking.send(LegendsRebornMod.SELECT_CLASS_PACKET, data);
-                return true;
-            }
+        if (respec && mx >= 14 && mx <= 125 && my >= 308 && my <= 334) {
+            close();
+            return true;
+        }
+        if (mx >= W - 190 && mx <= W - 14 && my >= 308 && my <= 334) {
+            PacketByteBuf data = PacketByteBufs.create();
+            data.writeString(CLASSES.get(selected).id());
+            ClientPlayNetworking.send(LegendsRebornMod.SELECT_CLASS_PACKET, data);
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
