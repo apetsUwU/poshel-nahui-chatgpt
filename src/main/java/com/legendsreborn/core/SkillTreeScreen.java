@@ -28,6 +28,7 @@ public final class SkillTreeScreen extends Screen {
         this.level = level;
         this.points = points;
         this.learnedMask = learnedMask;
+        this.primaryBranchValue = primaryBranch;
         int primary = primaryBranch();
         this.selectedBranch = primary >= 0 ? primary : 0;
     }
