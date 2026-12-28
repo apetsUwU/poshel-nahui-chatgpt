@@ -273,8 +273,8 @@ tasks.register('generateLegendsTextures') {
             int runeVariant=(int)(talentIndex / 8)
             def sheet=new BufferedImage(16,64,BufferedImage.TYPE_INT_ARGB)
             for(int frame=0;frame<4;frame++) {
-                def put={ int x,int y,int color ->
-                    if(x>=0&&x<16&&y>=0&&y<16) sheet.setRGB(x,y+frame*16,color)
+                def put={ int x,int y,Number color ->
+                    if(x>=0&&x<16&&y>=0&&y<16) sheet.setRGB(x,y+frame*16,color.intValue())
                 }
                 for(int yy=2;yy<=13;yy++) {
                     int half=yy<=8?yy-1:15-yy
