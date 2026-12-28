@@ -1,0 +1,11 @@
+{
+  "type": "legends_reborn_core:ashen_wastes_type",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:badlands"
+    }
+  }
+}

@@ -65,6 +65,9 @@ public final class LegendsItems {
             new LoreItem(new Item.Settings(), "Лист ночного растения.", "Алхимический ингредиент, который можно купить у Лиора."));
     public static final Item GROVE_SIGIL = register("grove_sigil",
             new GroveSigilItem(new Item.Settings().maxCount(1)));
+    public static final Item ASHEN_SIGIL = register("ashen_sigil", new AshenSigilItem(new Item.Settings().maxCount(1)));
+    public static final Item EMBER_SHARD = register("ember_shard", new LoreItem(new Item.Settings(), "Осколок угольного ядра.", "Минерал Пепельных пустошей."));
+    public static final Item CINDER_TONIC = register("cinder_tonic", new AdventurerConsumableItem(new Item.Settings().maxCount(8), 0.0F, new String[]{"Горький настой пепельных трав.", "ПКМ: огнестойкость и сила."}, new AdventurerConsumableItem.Boost(StatusEffects.FIRE_RESISTANCE, 45, 0, "Огнестойкость"), new AdventurerConsumableItem.Boost(StatusEffects.STRENGTH, 30, 0, "Сила I")));
     public static final Item WAYFARER_CONTRACT = register("wayfarer_contract",
             new MerchantContractItem(new Item.Settings().maxCount(1), false));
     public static final Item SMITH_CONTRACT = register("smith_contract",
@@ -137,6 +140,9 @@ public final class LegendsItems {
                             entries.add(GROVE_FIBER);
                             entries.add(MOONLEAF);
                             entries.add(GROVE_SIGIL);
+                            entries.add(ASHEN_SIGIL);
+                            entries.add(EMBER_SHARD);
+                            entries.add(CINDER_TONIC);
                             entries.add(WAYFARER_CONTRACT);
                             entries.add(SMITH_CONTRACT);
                             entries.add(MOONLEAF_TONIC);
