@@ -18,6 +18,8 @@ public final class LegendsItems {
     public static final RegistryKey<ItemGroup> GROUP_KEY = RegistryKey.of(
             RegistryKeys.ITEM_GROUP, new Identifier(LegendsRebornMod.MOD_ID, "adventurers"));
 
+    public static final Item CLASS_REFORGING_SIGIL = register("class_reforming_sigil",
+            new ClassReforgingSigilItem(new Item.Settings().maxCount(1)));
     public static final Item FIELD_GUIDE = register("field_guide",
             new FieldGuideItem(new Item.Settings().maxCount(1)));
     public static final Item RUNE_SHARD = register("rune_shard", new LoreItem(new Item.Settings(),
@@ -60,6 +62,7 @@ public final class LegendsItems {
                         .displayName(Text.translatable("itemGroup.legends_reborn_core.adventurers"))
                         .entries((context, entries) -> {
                             entries.add(FIELD_GUIDE);
+                            entries.add(CLASS_REFORGING_SIGIL);
                             entries.add(WAYFINDER_CHARM);
                             entries.add(RUNE_SHARD);
                             entries.add(MANA_CRYSTAL);

@@ -7,11 +7,9 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '0.4.1'
+version = '0.5.0'
 
-base {
-    archivesName = 'legends-reborn-core'
-}
+base { archivesName = 'legends-reborn-core' }
 
 repositories {
     mavenCentral()
@@ -25,7 +23,7 @@ dependencies {
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
 }
 
-// Generate original 16x16 pixel-art icons during the build so the textures ship inside the JAR.
+// Original 32x32 pixel-art item textures, generated into the mod resources at build time.
 def generatedTextureResources = layout.buildDirectory.dir('generated/legendsTextures')
 sourceSets.main.resources.srcDir(generatedTextureResources)
 
@@ -35,73 +33,111 @@ tasks.register('generateLegendsTextures') {
         def root = generatedTextureResources.get().dir('assets/legends_reborn_core/textures/item').asFile
         root.mkdirs()
         def palettes = [
-            guide: [0x49302D, 0x9B7045, 0xE8D39A, 0xFFF0C2],
-            rune:  [0x563C9B, 0x8062D6, 0xC6B5FF, 0xF3EFFF],
-            mana:  [0x176C91, 0x35B8D1, 0x9AF4F0, 0xE2FFFF],
-            charm: [0x7B5525, 0xD39B42, 0xFFE08A, 0xFFF4C7],
-            berry: [0x4C8A37, 0xA52F70, 0xE95B9A, 0xFFD4E8],
-            warrior: [0x762F2B, 0xB94C3D, 0xF0B45C, 0xFFE2A0],
-            archer: [0x315B35, 0x5D9A4D, 0xB6D66E, 0xE9F6B5],
-            mage: [0x453A91, 0x7667D8, 0xB7A9FF, 0xF0EAFF],
-            assassin: [0x292B3B, 0x555A78, 0xA3A8C8, 0xE8E9F5],
-            paladin: [0x8B6A25, 0xD5B34C, 0xFFF0A3, 0xFFFFFF],
-            druid: [0x315D3B, 0x4E9860, 0xA8D98A, 0xE9FFD3]
+            guide:   [0x281A28,0x70462C,0xD2AD6F,0xF3E4BD,0xFFF8E8],
+            rune:    [0x251A4C,0x59449B,0x8B76D8,0xC8BCFF,0xF5F0FF],
+            mana:    [0x102F4A,0x176C91,0x35B8D1,0x9AF4F0,0xE2FFFF],
+            charm:   [0x4B2D18,0x8B5C25,0xC68A36,0xF4C968,0xFFF0B0],
+            berry:   [0x284B29,0x6C9C38,0xA52F70,0xE95B9A,0xFFD4E8],
+            warrior: [0x321C24,0x762F2B,0xB94C3D,0xF0B45C,0xFFE2A0],
+            archer:  [0x203D2A,0x315B35,0x5D9A4D,0xB6D66E,0xE9F6B5],
+            mage:    [0x29214C,0x453A91,0x7667D8,0xB7A9FF,0xF0EAFF],
+            assassin:[0x171925,0x292B3B,0x555A78,0xA3A8C8,0xE8E9F5],
+            paladin: [0x4D3C1B,0x8B6A25,0xD5B34C,0xFFF0A3,0xFFFFFF],
+            druid:   [0x1D3D2B,0x315D3B,0x4E9860,0xA8D98A,0xE9FFD3],
+            reforge: [0x21133E,0x4D2B83,0x8656D4,0xD4A8FF,0xFFF0C9]
         ]
         def files = [
-            field_guide: 'guide', rune_shard: 'rune', mana_crystal: 'mana',
-            wayfinder_charm: 'charm', wisp_berry: 'berry',
-            warrior_sigil: 'warrior', archer_sigil: 'archer', mage_sigil: 'mage',
-            assassin_sigil: 'assassin', paladin_sigil: 'paladin', druid_sigil: 'druid'
+            field_guide:'guide', rune_shard:'rune', mana_crystal:'mana',
+            wayfinder_charm:'charm', wisp_berry:'berry',
+            warrior_sigil:'warrior', archer_sigil:'archer', mage_sigil:'mage',
+            assassin_sigil:'assassin', paladin_sigil:'paladin', druid_sigil:'druid',
+            class_reforming_sigil:'reforge'
         ]
         files.each { filename, kind ->
-            def image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
+            def image = new BufferedImage(32,32,BufferedImage.TYPE_INT_ARGB)
             def p = palettes[kind].collect { new Color((int)it) }
-            def put = { int x, int y, Color color ->
-                if (x >= 0 && x < 16 && y >= 0 && y < 16) image.setRGB(x, y, color.getRGB())
+            def px = { int x,int y,Color c ->
+                if(x>=0&&x<32&&y>=0&&y<32) image.setRGB(x,y,c.getRGB())
             }
-            if (kind == 'guide') {
-                for (int y=2; y<=13; y++) for (int x=2; x<=13; x++) put(x,y, p[0])
-                for (int y=3; y<=12; y++) for (int x=4; x<=12; x++) put(x,y, p[2])
-                for (int y=2; y<=13; y++) put(3,y,p[1])
-                for (int y=4; y<=11; y++) put(8,y,p[1])
-                for (int x=5; x<=7; x++) { put(x,5,p[1]); put(x,9,p[1]) }
-                put(5,4,p[3]); put(6,4,p[3])
-            } else if (kind == 'charm') {
-                for (int y=2; y<=13; y++) for (int x=2; x<=13; x++) {
-                    int dx=x-8, dy=y-7
-                    if (dx*dx+dy*dy <= 36 && dx*dx+dy*dy >= 16) put(x,y,p[1])
+            def rect = { int x1,int y1,int x2,int y2,Color c ->
+                for(int yy=y1;yy<=y2;yy++) for(int xx=x1;xx<=x2;xx++) px(xx,yy,c)
+            }
+            if(kind=='guide') {
+                rect(4,3,28,29,p[0]); rect(5,4,26,28,p[1]); rect(9,5,27,26,p[3])
+                rect(8,5,10,26,p[2]); rect(11,7,25,8,p[4]); rect(12,12,23,13,p[2])
+                rect(12,16,23,17,p[2]); rect(12,20,21,21,p[2])
+                rect(5,3,8,4,p[2]); rect(25,27,28,29,p[0]); rect(26,26,28,27,p[2])
+                for(int yy=7;yy<=24;yy+=3) px(7,yy,p[4])
+                rect(3,8,4,24,p[0]); rect(6,7,7,25,p[2])
+            } else if(kind=='charm'||kind=='reforge') {
+                for(int yy=2;yy<30;yy++) for(int xx=2;xx<30;xx++) {
+                    int dx=xx-16,dy=yy-16,dist=dx*dx+dy*dy
+                    if(kind=='charm'&&dist>=100&&dist<=190) px(xx,yy,p[2])
+                    if(kind=='reforge'&&dist>=115&&dist<=220) px(xx,yy,p[1])
                 }
-                for (int y=5; y<=10; y++) for (int x=5; x<=10; x++) {
-                    if (Math.abs(x-8)+Math.abs(y-7) <= 4) put(x,y,p[2])
+                for(int yy=6;yy<=26;yy++) {
+                    int half=yy<=16?yy-5:27-yy
+                    for(int xx=16-half;xx<=16+half;xx++) px(xx,yy,kind=='reforge'?p[2]:p[3])
                 }
-                put(7,6,p[3]); put(8,5,p[3])
-            } else if (kind == 'berry') {
-                for (int y=4; y<=12; y++) for (int x=3; x<=12; x++) {
-                    int dx=x-8, dy=y-8
-                    if (dx*dx+dy*dy <= 22) put(x,y,p[1])
+                for(int yy=9;yy<=23;yy++) for(int xx=9;xx<=23;xx++) {
+                    int dx=xx-16,dy=yy-16
+                    if(Math.abs(dx)+Math.abs(dy)<=8) px(xx,yy,p[4])
                 }
-                put(7,3,p[0]); put(8,2,p[2]); put(9,3,p[2]); put(10,4,p[0])
-                put(6,6,p[3]); put(9,8,p[2]); put(7,10,p[0])
+                px(14,13,p[4]);px(15,12,p[4]);px(16,11,p[4])
+                px(17,17,p[2]);px(18,18,p[1])
+                rect(14,1,17,5,p[1]);rect(13,2,18,3,p[3])
+            } else if(kind=='berry') {
+                rect(9,5,22,9,p[0]);rect(6,9,25,22,p[0]);rect(9,22,22,27,p[0])
+                for(int yy=7;yy<=25;yy++) for(int xx=6;xx<=25;xx++) {
+                    int dx=xx-16,dy=yy-16
+                    if(dx*dx+dy*dy<=105) px(xx,yy,p[2])
+                }
+                rect(9,5,15,9,p[1]);rect(15,3,21,7,p[1]);rect(13,7,18,11,p[3])
+                px(10,11,p[4]);px(12,14,p[4]);px(20,16,p[3]);px(17,21,p[1])
+                px(14,18,p[1]);px(21,12,p[4]);px(8,17,p[3]);px(18,24,p[1])
             } else {
-                // Gem for rune/mana; shield-shaped class crests for the six paths.
-                for (int y=2; y<=13; y++) {
-                    int half = (y <= 7) ? (y-1) : (14-y)
-                    for (int x=8-half; x<=8+half; x++) {
-                        if (kind == 'rune' || kind == 'mana') put(x,y,p[1])
-                        else put(x,y,p[0])
+                // Crystalline shards and shield-shaped class emblems.
+                for(int yy=3;yy<=28;yy++) {
+                    int half=yy<=15?yy-2:30-yy
+                    for(int xx=16-half;xx<=16+half;xx++) px(xx,yy,(xx<16)?p[1]:p[2])
+                }
+                for(int yy=5;yy<=25;yy++) {
+                    int half=yy<=15?yy-4:26-yy
+                    for(int xx=16-half;xx<=16+half;xx++) px(xx,yy,(xx<16)?p[2]:p[3])
+                }
+                px(13,5,p[4]);px(14,4,p[4]);px(15,3,p[4])
+                if(kind in ['warrior','archer','mage','assassin','paladin','druid']) {
+                    // Distinct emblems inside the shield.
+                    if(kind=='warrior') {
+                        rect(15,9,17,21,p[4]);rect(10,17,22,19,p[4]);rect(14,21,18,24,p[1])
+                        px(15,7,p[4]);px(16,6,p[4]);px(17,7,p[4])
+                    } else if(kind=='archer') {
+                        for(int yy=8;yy<=23;yy++) { int dx=(yy-15)/2;px(10+dx,yy,p[4]);px(22-dx,yy,p[4]); }
+                        for(int i=0;i<11;i++) px(11+i,10+i,p[3])
+                    } else if(kind=='mage') {
+                        for(int i=0;i<10;i++){px(16,7+i,p[4]);px(16,17+i,p[4]);px(6+i,16,p[4]);px(16+i,16,p[4]);}
+                        px(16,12,p[4]);px(15,15,p[4]);px(17,15,p[4]);px(16,18,p[4])
+                    } else if(kind=='assassin') {
+                        for(int i=0;i<13;i++) {px(10+i,8+i,p[4]);px(11+i,8+i,p[4]);}
+                        rect(9,7,13,9,p[3]);rect(18,20,22,23,p[4])
+                    } else if(kind=='paladin') {
+                        rect(14,8,18,23,p[4]);rect(9,13,23,17,p[4])
+                        rect(13,7,19,9,p[3]);rect(13,22,19,24,p[3])
+                    } else if(kind=='druid') {
+                        for(int yy=9;yy<=22;yy++) {
+                            int half=(yy<=15)?yy-8:23-yy
+                            for(int xx=16-half;xx<=16+half;xx++) if(Math.abs(xx-16)<=half) px(xx,yy,p[4])
+                        }
+                        for(int i=0;i<10;i++) px(16,14+i,p[1])
+                        px(12,12,p[3]);px(20,18,p[3])
                     }
-                }
-                for (int y=3; y<=11; y++) for (int x=6; x<=10; x++) {
-                    if (kind == 'rune' || kind == 'mana') put(x,y,p[2])
-                    else put(x,y,p[1])
-                }
-                put(7,4,p[3]); put(8,3,p[3])
-                if (!(kind == 'rune' || kind == 'mana')) {
-                    for (int x=6; x<=10; x++) put(x,7,p[2])
-                    put(8,6,p[3]); put(8,8,p[3])
+                } else {
+                    // A bright internal vein gives each crystal depth.
+                    for(int yy=7;yy<=23;yy++) px(13+(yy%3),yy,p[4])
+                    for(int yy=10;yy<=20;yy+=3) px(19,yy,p[1])
                 }
             }
-            ImageIO.write(image, 'png', new File(root, filename + '.png'))
+            ImageIO.write(image,'png',new File(root,filename+'.png'))
         }
     }
 }
@@ -109,28 +145,16 @@ tasks.register('generateLegendsTextures') {
 processResources {
     dependsOn tasks.named('generateLegendsTextures')
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
-    }
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
 
-
-
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
     withSourcesJar()
 }
 
-// Generated texture resources are shared with the main resource set; make the
-// ordering explicit so Gradle can safely build the sources archive as well.
-tasks.named('sourcesJar') {
-    dependsOn tasks.named('generateLegendsTextures')
-}
+tasks.named('sourcesJar') { dependsOn tasks.named('generateLegendsTextures') }
 
 jar {
-    from('LICENSE') {
-        rename { "${it}_${project.base.archivesName.get()}" }
-    }
+    from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
 }

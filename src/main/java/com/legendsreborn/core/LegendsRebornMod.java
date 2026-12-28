@@ -4,15 +4,22 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.util.Identifier;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.CommandSource;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -25,6 +32,14 @@ import java.util.Set;
 public class LegendsRebornMod implements ModInitializer {
     public static final String MOD_ID = "legends_reborn_core";
     public static final Identifier CAST_PACKET = new Identifier(MOD_ID, "cast");
+    public static final Identifier SELECT_CLASS_PACKET = new Identifier(MOD_ID, "select_class");
+    public static final Identifier CANCEL_SELECTION_PACKET = new Identifier(MOD_ID, "cancel_selection");
+    public static final Identifier CLASS_SELECT_OPEN_PACKET = new Identifier(MOD_ID, "class_select_open");
+    public static final Identifier CLASS_SELECTION_DONE_PACKET = new Identifier(MOD_ID, "class_selection_done");
+    public static final Identifier GUIDE_DATA_PACKET = new Identifier(MOD_ID, "guide_data");
+    public static final Identifier SKILL_TREE_REQUEST_PACKET = new Identifier(MOD_ID, "skill_tree_request");
+    public static final Identifier SKILL_TREE_DATA_PACKET = new Identifier(MOD_ID, "skill_tree_data");
+    public static final Identifier INVEST_SKILL_PACKET = new Identifier(MOD_ID, "invest_skill");
     private static long serverTicks;
 
     private static final Set<String> CLASSES = Set.of(
@@ -32,24 +47,78 @@ public class LegendsRebornMod implements ModInitializer {
     );
 
     private static final List<Skill> SKILLS = List.of(
-            new Skill("warrior_iron_skin", "warrior", "Iron Skin", StatusEffects.RESISTANCE, 0),
-            new Skill("warrior_heavy_blow", "warrior", "Heavy Focus", StatusEffects.STRENGTH, 0),
-            new Skill("warrior_battle_focus", "warrior", "Battle Focus", StatusEffects.SPEED, 0),
-            new Skill("archer_quick_step", "archer", "Quick Step", StatusEffects.SPEED, 0),
-            new Skill("archer_eagle_vitality", "archer", "Eagle Vitality", StatusEffects.JUMP_BOOST, 0),
-            new Skill("archer_fieldcraft", "archer", "Fieldcraft", StatusEffects.NIGHT_VISION, 0),
-            new Skill("mage_arcane_guard", "mage", "Arcane Guard", StatusEffects.RESISTANCE, 0),
-            new Skill("mage_ember_ward", "mage", "Ember Ward", StatusEffects.FIRE_RESISTANCE, 0),
-            new Skill("mage_mana_flow", "mage", "Mana Flow", StatusEffects.REGENERATION, 0),
-            new Skill("assassin_swift_reflex", "assassin", "Swift Reflex", StatusEffects.SPEED, 1),
-            new Skill("assassin_shadow_sense", "assassin", "Shadow Sense", StatusEffects.NIGHT_VISION, 0),
-            new Skill("assassin_second_breath", "assassin", "Second Breath", StatusEffects.REGENERATION, 0),
-            new Skill("paladin_aegis", "paladin", "Aegis", StatusEffects.RESISTANCE, 0),
-            new Skill("paladin_sanctuary", "paladin", "Sanctuary", StatusEffects.REGENERATION, 0),
-            new Skill("paladin_vanguard", "paladin", "Vanguard", StatusEffects.STRENGTH, 0),
-            new Skill("druid_natures_boon", "druid", "Nature's Boon", StatusEffects.REGENERATION, 0),
-            new Skill("druid_deep_roots", "druid", "Deep Roots", StatusEffects.RESISTANCE, 0),
-            new Skill("druid_beast_stride", "druid", "Beast Stride", StatusEffects.JUMP_BOOST, 0)
+            new Skill("warrior_iron_skin", "warrior", "Каменная кожа", "Сопротивление I постоянно.", StatusEffects.RESISTANCE, 0, 1, null),
+            new Skill("warrior_fortress", "warrior", "Крепость", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 5, "warrior_iron_skin"),
+            new Skill("warrior_fire_ward", "warrior", "Закалённый в огне", "Иммунитет к огню.", StatusEffects.FIRE_RESISTANCE, 0, 10, "warrior_fortress"),
+            new Skill("warrior_last_stand", "warrior", "Последний рубеж", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 15, "warrior_fire_ward"),
+            new Skill("warrior_heavy_blow", "warrior", "Тяжёлый удар", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 1, null),
+            new Skill("warrior_berserker", "warrior", "Ярость берсерка", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "warrior_heavy_blow"),
+            new Skill("warrior_warlord", "warrior", "Полководец", "Сила III постоянно.", StatusEffects.STRENGTH, 2, 10, "warrior_berserker"),
+            new Skill("warrior_colossus", "warrior", "Гигант", "Дополнительное здоровье I.", StatusEffects.HEALTH_BOOST, 0, 15, "warrior_warlord"),
+            new Skill("warrior_battle_focus", "warrior", "Боевой азарт", "Скорость I постоянно.", StatusEffects.SPEED, 0, 1, null),
+            new Skill("warrior_charge", "warrior", "Стремительный натиск", "Скорость II постоянно.", StatusEffects.SPEED, 1, 5, "warrior_battle_focus"),
+            new Skill("warrior_spring", "warrior", "Стальная поступь", "Прыгучесть II постоянно.", StatusEffects.JUMP_BOOST, 1, 10, "warrior_charge"),
+            new Skill("warrior_storm", "warrior", "Буря клинков", "Скорость III постоянно.", StatusEffects.SPEED, 2, 15, "warrior_spring"),
+            new Skill("archer_quick_step", "archer", "Лёгкий шаг", "Скорость I постоянно.", StatusEffects.SPEED, 0, 1, null),
+            new Skill("archer_falcon_stride", "archer", "Шаг сокола", "Скорость II постоянно.", StatusEffects.SPEED, 1, 5, "archer_quick_step"),
+            new Skill("archer_windrunner", "archer", "Ветророждённый", "Скорость III постоянно.", StatusEffects.SPEED, 2, 10, "archer_falcon_stride"),
+            new Skill("archer_soft_landing", "archer", "Перо ветра", "Замедленное падение.", StatusEffects.SLOW_FALLING, 0, 15, "archer_windrunner"),
+            new Skill("archer_eagle_vitality", "archer", "Орлиная выносливость", "Прыгучесть I постоянно.", StatusEffects.JUMP_BOOST, 0, 1, null),
+            new Skill("archer_high_ground", "archer", "Высота — преимущество", "Прыгучесть II постоянно.", StatusEffects.JUMP_BOOST, 1, 5, "archer_eagle_vitality"),
+            new Skill("archer_skybound", "archer", "Покоритель высот", "Прыгучесть III постоянно.", StatusEffects.JUMP_BOOST, 2, 10, "archer_high_ground"),
+            new Skill("archer_fieldcraft", "archer", "Полевое чутьё", "Ночное зрение постоянно.", StatusEffects.NIGHT_VISION, 0, 15, "archer_skybound"),
+            new Skill("archer_true_sight", "archer", "Зоркий глаз", "Удача I постоянно.", StatusEffects.LUCK, 0, 1, null),
+            new Skill("archer_hunters_instinct", "archer", "Инстинкт охотника", "Удача II постоянно.", StatusEffects.LUCK, 1, 5, "archer_true_sight"),
+            new Skill("archer_pathfinder", "archer", "Следопыт", "Скорость I и ночное зрение через два пассива.", StatusEffects.NIGHT_VISION, 0, 10, "archer_hunters_instinct"),
+            new Skill("archer_stillwater", "archer", "Тихая вода", "Подводное дыхание.", StatusEffects.WATER_BREATHING, 0, 15, "archer_pathfinder"),
+            new Skill("mage_arcane_guard", "mage", "Чародейская защита", "Сопротивление I постоянно.", StatusEffects.RESISTANCE, 0, 1, null),
+            new Skill("mage_prismatic_ward", "mage", "Призматический щит", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 5, "mage_arcane_guard"),
+            new Skill("mage_mana_barrier", "mage", "Барьер маны", "Поглощение I постоянно.", StatusEffects.ABSORPTION, 0, 10, "mage_prismatic_ward"),
+            new Skill("mage_spell_shield", "mage", "Щит заклинателя", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 15, "mage_mana_barrier"),
+            new Skill("mage_scorch_mastery", "mage", "Повелитель жара", "Иммунитет к огню и усиленная защита.", StatusEffects.FIRE_RESISTANCE, 0, 1, null),
+            new Skill("mage_phoenix_heart", "mage", "Сердце феникса", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 5, "mage_scorch_mastery"),
+            new Skill("mage_mana_flow", "mage", "Поток маны", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 10, "mage_phoenix_heart"),
+            new Skill("mage_arcane_haste", "mage", "Чародейская быстрота", "Ускоренное копание I.", StatusEffects.HASTE, 0, 15, "mage_mana_flow"),
+            new Skill("mage_spellweaver", "mage", "Ткач заклинаний", "Удача II постоянно.", StatusEffects.LUCK, 1, 1, null),
+            new Skill("mage_astral_focus", "mage", "Астральный фокус", "Ночное зрение.", StatusEffects.NIGHT_VISION, 0, 5, "mage_spellweaver"),
+            new Skill("mage_gravity_bend", "mage", "Искажение гравитации", "Замедленное падение.", StatusEffects.SLOW_FALLING, 0, 10, "mage_astral_focus"),
+            new Skill("mage_overcharge", "mage", "Перегрузка", "Сила магии: дополнительное здоровье II.", StatusEffects.HEALTH_BOOST, 1, 15, "mage_gravity_bend"),
+            new Skill("assassin_swift_reflex", "assassin", "Быстрые рефлексы", "Скорость II постоянно.", StatusEffects.SPEED, 1, 1, null),
+            new Skill("assassin_shadowstep", "assassin", "Шаг из тени", "Скорость III постоянно.", StatusEffects.SPEED, 2, 5, "assassin_swift_reflex"),
+            new Skill("assassin_phantom", "assassin", "Фантом", "Невидимость постоянно.", StatusEffects.INVISIBILITY, 0, 10, "assassin_shadowstep"),
+            new Skill("assassin_shadow_sense", "assassin", "Чувство тени", "Ночное зрение постоянно.", StatusEffects.NIGHT_VISION, 0, 15, "assassin_phantom"),
+            new Skill("assassin_deadly_aim", "assassin", "Смертельная точность", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 1, null),
+            new Skill("assassin_executioner", "assassin", "Палач", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "assassin_deadly_aim"),
+            new Skill("assassin_second_breath", "assassin", "Второе дыхание", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 10, "assassin_executioner"),
+            new Skill("assassin_smoke_body", "assassin", "Дымчатая поступь", "Замедленное падение.", StatusEffects.SLOW_FALLING, 0, 15, "assassin_second_breath"),
+            new Skill("assassin_lucky_strike", "assassin", "Удачный удар", "Удача I постоянно.", StatusEffects.LUCK, 0, 1, null),
+            new Skill("assassin_dark_hunger", "assassin", "Тёмная жажда", "Регенерация II постоянно.", StatusEffects.REGENERATION, 1, 5, "assassin_lucky_strike"),
+            new Skill("assassin_veil", "assassin", "Покров ночи", "Невидимость и ночное зрение.", StatusEffects.INVISIBILITY, 0, 10, "assassin_dark_hunger"),
+            new Skill("assassin_blitz", "assassin", "Молниеносный выпад", "Скорость III постоянно.", StatusEffects.SPEED, 2, 15, "assassin_veil"),
+            new Skill("paladin_aegis", "paladin", "Эгида", "Сопротивление I постоянно.", StatusEffects.RESISTANCE, 0, 1, null),
+            new Skill("paladin_bulwark", "paladin", "Оплот", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 5, "paladin_aegis"),
+            new Skill("paladin_sanctuary", "paladin", "Святилище", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 10, "paladin_bulwark"),
+            new Skill("paladin_divine_guard", "paladin", "Божественная защита", "Поглощение I постоянно.", StatusEffects.ABSORPTION, 0, 15, "paladin_sanctuary"),
+            new Skill("paladin_vanguard", "paladin", "Авангард", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 1, null),
+            new Skill("paladin_crusader", "paladin", "Крестоносец", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "paladin_vanguard"),
+            new Skill("paladin_sunfire", "paladin", "Солнечный свет", "Иммунитет к огню.", StatusEffects.FIRE_RESISTANCE, 0, 10, "paladin_crusader"),
+            new Skill("paladin_radiance", "paladin", "Сияние", "Регенерация II постоянно.", StatusEffects.REGENERATION, 1, 15, "paladin_sunfire"),
+            new Skill("paladin_unbroken_oath", "paladin", "Нерушимая клятва", "Дополнительное здоровье I.", StatusEffects.HEALTH_BOOST, 0, 1, null),
+            new Skill("paladin_judgement", "paladin", "Правосудие", "Сила II постоянно.", StatusEffects.STRENGTH, 1, 5, "paladin_unbroken_oath"),
+            new Skill("paladin_hallowed_ground", "paladin", "Святая земля", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 10, "paladin_judgement"),
+            new Skill("paladin_martyr", "paladin", "Мученик", "Регенерация III постоянно.", StatusEffects.REGENERATION, 2, 15, "paladin_hallowed_ground"),
+            new Skill("druid_natures_boon", "druid", "Дар природы", "Регенерация I постоянно.", StatusEffects.REGENERATION, 0, 1, null),
+            new Skill("druid_living_bark", "druid", "Живая кора", "Сопротивление I постоянно.", StatusEffects.RESISTANCE, 0, 5, "druid_natures_boon"),
+            new Skill("druid_ancient_roots", "druid", "Древние корни", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 10, "druid_living_bark"),
+            new Skill("druid_beast_stride", "druid", "Звериный шаг", "Прыгучесть I постоянно.", StatusEffects.JUMP_BOOST, 0, 15, "druid_ancient_roots"),
+            new Skill("druid_wild_leap", "druid", "Дикий прыжок", "Прыгучесть II постоянно.", StatusEffects.JUMP_BOOST, 1, 1, null),
+            new Skill("druid_windleaf", "druid", "Лист на ветру", "Замедленное падение.", StatusEffects.SLOW_FALLING, 0, 5, "druid_wild_leap"),
+            new Skill("druid_deep_roots", "druid", "Глубокие корни", "Подводное дыхание.", StatusEffects.WATER_BREATHING, 0, 10, "druid_windleaf"),
+            new Skill("druid_river_soul", "druid", "Душа реки", "Подводная ловкость.", StatusEffects.DOLPHINS_GRACE, 0, 15, "druid_deep_roots"),
+            new Skill("druid_moon_eyes", "druid", "Лунное зрение", "Ночное зрение.", StatusEffects.NIGHT_VISION, 0, 1, null),
+            new Skill("druid_green_heart", "druid", "Зелёное сердце", "Регенерация II постоянно.", StatusEffects.REGENERATION, 1, 5, "druid_moon_eyes"),
+            new Skill("druid_stone_blood", "druid", "Кровь камня", "Сопротивление II постоянно.", StatusEffects.RESISTANCE, 1, 10, "druid_green_heart"),
+            new Skill("druid_natures_wrath", "druid", "Гнев природы", "Сила I постоянно.", StatusEffects.STRENGTH, 0, 15, "druid_stone_blood")
     );
 
     private static final SuggestionProvider<ServerCommandSource> CLASS_SUGGESTIONS =
@@ -72,6 +141,36 @@ public class LegendsRebornMod implements ModInitializer {
                                 player.sendMessage(Text.literal("Не удалось применить способность."), true);
                             }
                         }));
+
+        ServerPlayNetworking.registerGlobalReceiver(SELECT_CLASS_PACKET,
+                (server, player, handler, buf, responseSender) -> {
+                    String classId = buf.readString(32);
+                    server.execute(() -> handleClassSelection(player, classId));
+                });
+        ServerPlayNetworking.registerGlobalReceiver(CANCEL_SELECTION_PACKET,
+                (server, player, handler, buf, responseSender) ->
+                        server.execute(() -> removeTag(player, "legends_pending_respec")));
+        ServerPlayNetworking.registerGlobalReceiver(SKILL_TREE_REQUEST_PACKET,
+                (server, player, handler, buf, responseSender) ->
+                        server.execute(() -> sendSkillTree(player)));
+        ServerPlayNetworking.registerGlobalReceiver(INVEST_SKILL_PACKET,
+                (server, player, handler, buf, responseSender) -> {
+                    String skillId = buf.readString(64);
+                    server.execute(() -> {
+                        try {
+                            investSkill(player.getCommandSource(), skillId);
+                        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException ignored) { }
+                        sendSkillTree(player);
+                    });
+                });
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                server.execute(() -> {
+                    ServerPlayerEntity player = handler.player;
+                    if (hasTag(player, "legends_pending_respec")) sendClassSelect(player, true);
+                    else if (getClass(player) == null) sendClassSelect(player, false);
+                }));
+
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(CommandManager.literal("legends")
                         .then(CommandManager.literal("help").executes(context -> showHelp(context.getSource())))
@@ -79,11 +178,6 @@ public class LegendsRebornMod implements ModInitializer {
                                 .then(CommandManager.argument("class", StringArgumentType.word())
                                         .suggests(CLASS_SUGGESTIONS)
                                         .executes(context -> chooseClass(
-                                                context.getSource(), StringArgumentType.getString(context, "class")))))
-                        .then(CommandManager.literal("respec")
-                                .then(CommandManager.argument("class", StringArgumentType.word())
-                                        .suggests(CLASS_SUGGESTIONS)
-                                        .executes(context -> changeClassOnce(
                                                 context.getSource(), StringArgumentType.getString(context, "class")))))
                         .then(CommandManager.literal("ability").executes(context -> showAbility(context.getSource())))
                         .then(CommandManager.literal("cast").executes(context -> castAbility(context.getSource())))
@@ -112,12 +206,32 @@ public class LegendsRebornMod implements ModInitializer {
                                                         com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "amount"))))))));
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (damageSource.getAttacker() instanceof ServerPlayerEntity player
+                    && getClass(player) != null
+                    && entity.getType().getSpawnGroup() == SpawnGroup.MONSTER) {
+                int reward = (entity.getType() == EntityType.ENDER_DRAGON || entity.getType() == EntityType.WITHER) ? 250
+                        : (entity.getType() == EntityType.WARDEN ? 150 : 12);
+                addRpgXp(player, reward);
+            }
+        });
     }
 
     private void onServerTick(MinecraftServer server) {
         serverTicks++;
         if (serverTicks % 20 != 0) return;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (hasItem(player, LegendsItems.RUNE_SHARD)) discover(player, 1);
+            if (hasItem(player, LegendsItems.MANA_CRYSTAL)) discover(player, 2);
+            if (hasItem(player, LegendsItems.WAYFINDER_CHARM)) discover(player, 4);
+            if (hasItem(player, LegendsItems.WISP_BERRY)) discover(player, 8);
+            if (hasItem(player, LegendsItems.WARRIOR_SIGIL) || hasItem(player, LegendsItems.ARCHER_SIGIL)
+                    || hasItem(player, LegendsItems.MAGE_SIGIL) || hasItem(player, LegendsItems.ASSASSIN_SIGIL)
+                    || hasItem(player, LegendsItems.PALADIN_SIGIL) || hasItem(player, LegendsItems.DRUID_SIGIL)) discover(player, 16);
+            if (getClass(player) != null) discover(player, 64);
+            if (hasItem(player, LegendsItems.CLASS_REFORGING_SIGIL)) discover(player, 128);
+            if (!player.getWorld().getEntitiesByType(LegendsEntities.FOREST_WISP,
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 32);
             for (Skill skill : SKILLS) {
                 if (hasTag(player, skillTag(skill.id()))) {
                     player.addStatusEffect(new StatusEffectInstance(
@@ -208,7 +322,7 @@ public class LegendsRebornMod implements ModInitializer {
             return 0;
         }
         if (getClass(player) != null) {
-            source.sendError(Text.literal("Класс уже выбран. Единственная смена доступна через /legends respec <class>."));
+            source.sendError(Text.literal("Класс уже выбран. Для смены нужна Печать перемены."));
             return 0;
         }
         setClass(player, classId);
@@ -257,6 +371,15 @@ public class LegendsRebornMod implements ModInitializer {
             source.sendError(Text.literal("Этот навык недоступен твоему классу."));
             return 0;
         }
+        int level = readNumberTag(player, "legends_level_", 1);
+        if (level < skill.requiredLevel()) {
+            source.sendError(Text.literal("Этот талант откроется на уровне " + skill.requiredLevel() + "."));
+            return 0;
+        }
+        if (skill.prerequisite() != null && !hasTag(player, skillTag(skill.prerequisite()))) {
+            source.sendError(Text.literal("Сначала изучи предыдущий талант этой ветви."));
+            return 0;
+        }
         if (hasTag(player, skillTag(skillId))) {
             source.sendError(Text.literal("Этот навык уже изучен."));
             return 0;
@@ -282,7 +405,8 @@ public class LegendsRebornMod implements ModInitializer {
         player.sendMessage(Text.literal("Навыки класса " + classId + ":"), false);
         for (Skill skill : SKILLS) {
             if (skill.ownerClass().equals(classId)) {
-                String status = hasTag(player, skillTag(skill.id())) ? "изучен" : "доступен: /legends invest " + skill.id();
+                String status = hasTag(player, skillTag(skill.id())) ? "изучен"
+                        : "ур. " + skill.requiredLevel() + " · /legends invest " + skill.id();
                 player.sendMessage(Text.literal("• " + skill.displayName() + " — " + status), false);
             }
         }
@@ -325,16 +449,10 @@ public class LegendsRebornMod implements ModInitializer {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int grantXp(ServerCommandSource source, ServerPlayerEntity player, int amount) {
-        if (getClass(player) == null) {
-            source.sendError(Text.literal("Игрок должен сначала выбрать класс."));
-            return 0;
-        }
+    private static int applyRpgXp(ServerPlayerEntity player, int amount) {
+        if (getClass(player) == null) return -1;
         int level = readNumberTag(player, "legends_level_", 1);
-        if (level >= MAX_LEVEL) {
-            source.sendError(Text.literal("Достигнут максимальный уровень."));
-            return 0;
-        }
+        if (level >= MAX_LEVEL) return 0;
         int xp = readNumberTag(player, "legends_xp_", 0) + amount;
         int gained = 0;
         while (level < MAX_LEVEL && xp >= xpRequired(level)) {
@@ -346,8 +464,27 @@ public class LegendsRebornMod implements ModInitializer {
         writeNumberTag(player, "legends_level_", level);
         writeNumberTag(player, "legends_xp_", xp);
         if (gained > 0) setPoints(player, getPoints(player) + gained);
-        player.sendMessage(Text.literal("Получено опыта RPG: " + amount + ". Уровень: " + level
-                + (gained > 0 ? ". Очков навыков получено: " + gained : "")), false);
+        return gained;
+    }
+
+    private static void addRpgXp(ServerPlayerEntity player, int amount) {
+        int gained = applyRpgXp(player, amount);
+        if (gained > 0) {
+            int level = readNumberTag(player, "legends_level_", 1);
+            player.sendMessage(Text.literal("§6Новый уровень LEGENDS: " + level
+                    + " §7· получено очков талантов: " + gained), true);
+        }
+    }
+
+    private static int grantXp(ServerCommandSource source, ServerPlayerEntity player, int amount) {
+        int gained = applyRpgXp(player, amount);
+        if (gained < 0) {
+            source.sendError(Text.literal("Игрок должен сначала выбрать класс."));
+            return 0;
+        }
+        player.sendMessage(Text.literal("Получено опыта RPG: " + amount + ". Уровень: "
+                + readNumberTag(player, "legends_level_", 1)
+                + (gained > 0 ? ". Очков талантов получено: " + gained : "")), false);
         source.sendFeedback(() -> Text.literal("Опыт RPG выдан игроку " + player.getName().getString()), true);
         return Command.SINGLE_SUCCESS;
     }
@@ -363,7 +500,7 @@ public class LegendsRebornMod implements ModInitializer {
         source.sendFeedback(() -> Text.literal(
                 "LEGENDS: /legends choose <warrior|archer|mage|assassin|paladin|druid>; " +
                 "/legends skills; /legends points; /legends level; /legends ability; /legends cast; /legends invest <skill>; " +
-                "/legends respec <class> (один раз); /legends grantpoints <player> <amount>; /legends grantxp <player> <amount> (админ). " +
+                "Для смены класса нужна Печать перемены (один раз за мир); /legends grantpoints <player> <amount>; /legends grantxp <player> <amount> (админ). " +
                 "Forest Wisp: /summon legends_reborn_core:forest_wisp"), false);
         return Command.SINGLE_SUCCESS;
     }
@@ -404,5 +541,100 @@ public class LegendsRebornMod implements ModInitializer {
     private static void addTag(ServerPlayerEntity player, String tag) { if (!hasTag(player, tag)) player.addCommandTag(tag); }
     private static void removeTag(ServerPlayerEntity player, String tag) { player.removeScoreboardTag(tag); }
 
-    private record Skill(String id, String ownerClass, String displayName, StatusEffect effect, int amplifier) { }
+
+    public static void openFieldGuide(ServerPlayerEntity player) {
+        ServerPlayNetworking.send(player, GUIDE_DATA_PACKET,
+                PacketByteBufs.create().writeVarInt(readNumberTag(player, "legends_discoveries_", 0)));
+    }
+
+    public static void beginRespec(ServerPlayerEntity player) {
+        if (getClass(player) == null) {
+            player.sendMessage(Text.literal("Сначала выбери класс."), true);
+            return;
+        }
+        if (hasTag(player, "legends_respec_used")) {
+            player.sendMessage(Text.literal("Печать перемены уже использована в этом мире."), true);
+            return;
+        }
+        if (!hasItem(player, LegendsItems.CLASS_REFORGING_SIGIL)) {
+            player.sendMessage(Text.literal("Для смены класса нужна Печать перемены в инвентаре."), true);
+            return;
+        }
+        addTag(player, "legends_pending_respec");
+        sendClassSelect(player, true);
+    }
+
+    private static void sendClassSelect(ServerPlayerEntity player, boolean respec) {
+        ServerPlayNetworking.send(player, CLASS_SELECT_OPEN_PACKET, PacketByteBufs.create().writeBoolean(respec));
+    }
+
+    private static void handleClassSelection(ServerPlayerEntity player, String classId) {
+        if (!CLASSES.contains(classId)) {
+            player.sendMessage(Text.literal("Неизвестный класс."), true);
+            return;
+        }
+        try {
+            if (hasTag(player, "legends_pending_respec")) {
+                if (hasTag(player, "legends_respec_used") || !hasItem(player, LegendsItems.CLASS_REFORGING_SIGIL)) {
+                    removeTag(player, "legends_pending_respec");
+                    player.sendMessage(Text.literal("Печать перемены недоступна или уже использована."), true);
+                    return;
+                }
+                int result = changeClassOnce(player.getCommandSource(), classId);
+                if (result == Command.SINGLE_SUCCESS) {
+                    consumeItem(player, LegendsItems.CLASS_REFORGING_SIGIL);
+                    removeTag(player, "legends_pending_respec");
+                    ServerPlayNetworking.send(player, CLASS_SELECTION_DONE_PACKET, PacketByteBufs.create());
+                }
+            } else if (getClass(player) == null) {
+                int result = chooseClass(player.getCommandSource(), classId);
+                if (result == Command.SINGLE_SUCCESS) {
+                    discover(player, 64);
+                    ServerPlayNetworking.send(player, CLASS_SELECTION_DONE_PACKET, PacketByteBufs.create());
+                }
+            } else {
+                player.sendMessage(Text.literal("Класс уже выбран."), true);
+            }
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            player.sendMessage(Text.literal("Не удалось изменить путь персонажа."), true);
+        }
+    }
+
+    private static void consumeItem(ServerPlayerEntity player, net.minecraft.item.Item item) {
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            ItemStack stack = player.getInventory().getStack(i);
+            if (stack.isOf(item)) { stack.decrement(1); return; }
+        }
+    }
+
+    private static boolean hasItem(ServerPlayerEntity player, net.minecraft.item.Item item) {
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            if (player.getInventory().getStack(i).isOf(item)) return true;
+        }
+        return false;
+    }
+
+    private static void discover(ServerPlayerEntity player, int bit) {
+        int mask = readNumberTag(player, "legends_discoveries_", 0);
+        if ((mask & bit) == 0) writeNumberTag(player, "legends_discoveries_", mask | bit);
+    }
+
+    public static void sendSkillTree(ServerPlayerEntity player) {
+        String classId = getClass(player);
+        int learned = 0;
+        if (classId != null) {
+            List<Skill> tree = SKILLS.stream().filter(skill -> skill.ownerClass().equals(classId)).toList();
+            for (int i = 0; i < tree.size() && i < 12; i++) {
+                if (hasTag(player, skillTag(tree.get(i).id()))) learned |= (1 << i);
+            }
+        }
+        PacketByteBuf data = PacketByteBufs.create();
+        data.writeString(classId == null ? "" : classId);
+        data.writeVarInt(readNumberTag(player, "legends_level_", 1));
+        data.writeVarInt(getPoints(player));
+        data.writeVarInt(learned);
+        ServerPlayNetworking.send(player, SKILL_TREE_DATA_PACKET, data);
+    }
+
+    private record Skill(String id, String ownerClass, String displayName, String description, StatusEffect effect, int amplifier, int requiredLevel, String prerequisite) { }
 }

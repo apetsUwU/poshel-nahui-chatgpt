@@ -1,36 +1,48 @@
-# LEGENDS: Reborn Core 0.4.1
+# LEGENDS: Reborn Core 0.5.0
 
-Prototype build for **Minecraft Java 1.20.1 + Fabric**.
+Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
-## Included in this test build
+## What's in this build
 
-- Six RPG classes: warrior, archer, mage, assassin, paladin, druid.
-- Eighteen class passives, RPG levels (1–20), skill points and one active ability per class.
-- Default active-ability key: **R** (rebindable in Controls).
-- A dedicated creative inventory tab: **LEGENDS: Reborn**.
-- A Russian **Полевой справочник** item. Hold it and right-click to display the item guide and creature notes in chat.
-- Original 16×16 pixel-art textures generated during the Gradle build for the guide, rune shard, mana crystal, wayfinder charm, wisp berry and six class sigils.
-- Russian item names and tooltips explaining current uses.
-- A separate peaceful entity type, **Лесной огонёк**, with a creative spawn egg. It still uses the vanilla Allay model and behaviour in this prototype.
+- Six playable classes: Warrior, Archer, Mage, Assassin, Paladin and Druid.
+- A first-join class selection screen showing each class's starting talent branches and active ability.
+- **72 passive talents**: 12 per class, arranged into three branches. Talent tiers unlock at RPG levels 1, 5, 10 and 15; each branch must be developed in order.
+- Three starting talent points and one new point per RPG level.
+- RPG experience from defeating hostile mobs; Wither and Ender Dragon award extra experience.
+- **B** opens the talent tree. Click an available node to learn it. The server validates level, points and prerequisites.
+- **R** activates the selected class ability. Both keybinds can be changed in Minecraft Controls.
+- The **Полевой журнал** is an illustrated in-game book. Right-click it to read entries; new pages unlock as you collect mod items or encounter the Forest Wisp.
+- Original, more detailed 32×32 pixel-art item textures generated during the Gradle build.
+- The Forest Wisp is still a peaceful Allay-based prototype creature; its custom model and unique AI are future work.
 
-## What the items do right now
+## Changing class
+
+Your first class is selected when you enter a world for the first time. To change it later, craft a **Печать перемены** using:
+
+- 4 Netherite Ingots
+- 4 Echo Shards
+- 1 Nether Star
+
+Right-click the sigil and choose a new class. The sigil is consumed and the change is allowed **once per player, per world**. The command /legends respec has been removed; class changes require the crafted item.
+
+## Items in this build
 
 - **Талисман следопыта** — right-click for 45 seconds of night vision and 12 seconds of speed; consumed on use.
 - **Ягода огонька** — food that restores hunger.
-- **Осколок руны** and **Кристалл маны** — crafting materials reserved for upcoming equipment and magic recipes; no recipes are implemented yet.
-- **Знаки шести классов** — currently lore/collection items. Choose a class with `/legends choose warrior|archer|mage|assassin|paladin|druid`.
-- **Полевой справочник** — right-click to read the current item guide and bestiary notes.
-- **Яйцо лесного огонька** — spawns a peaceful Allay-based creature.
+- **Осколок руны** and **Кристалл маны** — reserved crafting materials; their future recipes are not implemented yet.
+- **Знаки классов** — collectible symbols for the six paths; the class is chosen in the first-join menu.
+- **Полевой журнал** — opens the discovery-based field guide.
+- **Печать перемены** — the one-time class change item.
 
-## Quick in-game test
+## Install and test
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
-2. Put `legends-reborn-core-0.4.1.jar` in the instance's `mods` folder.
-3. Launch the Fabric profile and open a test world.
-4. Open Creative inventory and select the **LEGENDS: Reborn** tab.
-5. Take the **Полевой справочник** and right-click it.
-6. Try the **Талисман следопыта** and **Ягоду огонька**.
-7. Spawn the Forest Wisp with its egg, or run `/summon legends_reborn_core:forest_wisp`.
-8. Choose a class, for example `/legends choose mage`; inspect `/legends skills`, `/legends level` and `/legends ability`; press **R** to test the active ability.
+2. Put legends-reborn-core-0.5.0.jar in the instance's mods folder.
+3. Launch the Fabric profile and enter a new or existing world without a chosen class.
+4. Choose a class in the first-join menu.
+5. Press **B** to open the talent tree; use the 3 starting points on available first-tier nodes.
+6. Defeat hostile mobs to gain RPG experience and unlock higher talent tiers.
+7. Right-click the **Полевой журнал** to read discovered entries.
+8. Craft **Печать перемены** only when you are certain you want to change your class.
 
-This is still an early playable prototype, not the complete planned RPG pack. The Forest Wisp currently reuses vanilla Allay visuals/AI; unique creature models, AI, world spawning, crafting recipes, dungeons and more content are future work.
+This is still an early RPG prototype, not the complete planned modpack. Dungeons, equipment progression, a custom Forest Wisp model/AI, more creatures and additional dimensions are still on the roadmap.

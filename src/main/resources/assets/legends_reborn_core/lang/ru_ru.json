@@ -1,8 +1,10 @@
 {
   "key.legends_reborn_core.cast": "Применить способность",
+  "key.legends_reborn_core.skill_tree": "Открыть древо талантов",
   "category.legends_reborn_core": "LEGENDS: Reborn",
   "itemGroup.legends_reborn_core.adventurers": "LEGENDS: Reborn — приключения",
-  "item.legends_reborn_core.field_guide": "Полевой справочник",
+  "item.legends_reborn_core.field_guide": "Полевой журнал",
+  "item.legends_reborn_core.class_reforming_sigil": "Печать перемены",
   "item.legends_reborn_core.rune_shard": "Осколок руны",
   "item.legends_reborn_core.mana_crystal": "Кристалл маны",
   "item.legends_reborn_core.wayfinder_charm": "Талисман следопыта",
