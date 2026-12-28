@@ -543,8 +543,9 @@ public class LegendsRebornMod implements ModInitializer {
 
 
     public static void openFieldGuide(ServerPlayerEntity player) {
-        ServerPlayNetworking.send(player, GUIDE_DATA_PACKET,
-                PacketByteBufs.create().writeVarInt(readNumberTag(player, "legends_discoveries_", 0)));
+        PacketByteBuf data = PacketByteBufs.create();
+        data.writeVarInt(readNumberTag(player, "legends_discoveries_", 0));
+        ServerPlayNetworking.send(player, GUIDE_DATA_PACKET, data);
     }
 
     public static void beginRespec(ServerPlayerEntity player) {
@@ -565,7 +566,9 @@ public class LegendsRebornMod implements ModInitializer {
     }
 
     private static void sendClassSelect(ServerPlayerEntity player, boolean respec) {
-        ServerPlayNetworking.send(player, CLASS_SELECT_OPEN_PACKET, PacketByteBufs.create().writeBoolean(respec));
+        PacketByteBuf data = PacketByteBufs.create();
+        data.writeBoolean(respec);
+        ServerPlayNetworking.send(player, CLASS_SELECT_OPEN_PACKET, data);
     }
 
     private static void handleClassSelection(ServerPlayerEntity player, String classId) {

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
 
 import java.util.List;
@@ -94,8 +95,9 @@ public final class SkillTreeScreen extends Screen {
                     boolean prereq=row==0||(learnedMask&(1<<(idx-1)))!=0;
                     SkillTreeData.Node node=nodes.get(idx);
                     if(!learned&&prereq&&level>=node.requiredLevel()&&points>0){
-                        ClientPlayNetworking.send(LegendsRebornMod.INVEST_SKILL_PACKET,
-                                PacketByteBufs.create().writeString(node.id()));
+                        PacketByteBuf data = PacketByteBufs.create();
+                        data.writeString(node.id());
+                        ClientPlayNetworking.send(LegendsRebornMod.INVEST_SKILL_PACKET, data);
                     }
                     return true;
                 }

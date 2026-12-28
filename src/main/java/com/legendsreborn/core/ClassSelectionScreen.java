@@ -123,8 +123,9 @@ public final class ClassSelectionScreen extends Screen {
         if (mouseY >= y + 308 && mouseY <= y + 336) {
             if (respec && mouseX < x + W - 220) { close(); return true; }
             if (mouseX >= x + W - 220) {
-                ClientPlayNetworking.send(LegendsRebornMod.SELECT_CLASS_PACKET,
-                        PacketByteBufs.create().writeString(CLASSES.get(selected).id()));
+                PacketByteBuf data = PacketByteBufs.create();
+                data.writeString(CLASSES.get(selected).id());
+                ClientPlayNetworking.send(LegendsRebornMod.SELECT_CLASS_PACKET, data);
                 return true;
             }
         }
