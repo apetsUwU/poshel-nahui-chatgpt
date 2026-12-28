@@ -315,15 +315,15 @@ tasks.register('generateLegendsTextures') {
                 }
                 // A distinct secondary sigil makes all 72 talent icons individually recognisable.
                 for(int j=0;j<=runeVariant;j++) {
-                    int sx=4+Math.floorMod(talentIndex*3+j*5,8)
-                    int sy=4+Math.floorMod(talentIndex*7+j*3,8)
+                    int sx=4+(((int)talentIndex*3+(int)j*5)%8)
+                    int sy=4+(((int)talentIndex*7+(int)j*3)%8)
                     put(sx,sy,(j%2==0)?palette[2]:palette[0])
                 }
-                put(4+Math.floorMod(talentIndex,8),3,palette[2])
-                put(3,4+Math.floorMod(talentIndex/2,8),palette[1])
+                put(4+(((int)talentIndex)%8),3,palette[2])
+                put(3,4+(((int)talentIndex/2)%8),palette[1])
                 int flicker=frame%2==0?palette[2]:palette[1]
-                int sparkleX=2+Math.floorMod(id.hashCode()+frame*3,12)
-                int sparkleY=2+Math.floorMod(id.hashCode().intdiv(5)+frame*4,12)
+                int sparkleX=2+(Math.abs((int)id.hashCode()+(int)frame*3)%12)
+                int sparkleY=2+(Math.abs(((int)id.hashCode()/5)+(int)frame*4)%12)
                 put(sparkleX,sparkleY,flicker)
                 put(15-sparkleX,15-sparkleY,frame%2==0?0xBFFFFFFF:0x70707090)
             }
