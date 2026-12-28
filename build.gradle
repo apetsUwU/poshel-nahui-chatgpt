@@ -564,11 +564,11 @@ tasks.register('generateLegendsTextures') {
 
         // Use the real Minecraft 1.20.1 stone texture from the resolved game jar,
         // then overlay irregular mineral clusters in the same pixel language as vanilla ores.
-        def minecraftFiles=configurations.findByName('minecraft')?.files ?: [] as Set
         def gameJars=[]
-        gameJars.addAll(minecraftFiles.findAll { it.isFile() && it.name.endsWith('.jar') })
         def loomCache=new File(gradle.gradleUserHomeDir,'caches/fabric-loom')
         if(loomCache.exists()) gameJars.addAll(fileTree(loomCache).matching { include '**/*.jar' }.files)
+        // Fabric Loom stores the remapped Minecraft client jar in its cache; avoid
+        // resolving the non-resolvable 'minecraft' dependency declaration.
         BufferedImage vanillaStone=null
         gameJars.unique().each { jarFile ->
             if(vanillaStone==null) {

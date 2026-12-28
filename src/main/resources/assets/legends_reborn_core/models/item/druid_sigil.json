@@ -1,6 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "legends_reborn_core:item/druid_sigil"
-  }
-}
