@@ -36,7 +36,7 @@ public final class LegendsItems {
     public static final Item WISP_BERRY = register("wisp_berry",
             new LoreItem(new Item.Settings().food(new FoodComponent.Builder()
                     .hunger(4).saturationModifier(0.5F).build()),
-                    "Съедобная ягода лесных огоньков.", "Восстанавливает голод."));
+                    "Ягода, которой питаются лесные огоньки.", "ПКМ по Лесному огоньку: благословение чащи на 45 сек. (перезарядка 60 сек.)."));
     public static final Item MONSTER_ESSENCE = register("monster_essence",
             new LoreItem(new Item.Settings(), "Сгусток энергии побеждённого чудовища.",
                     "Выпадает с враждебных существ и используется в рецептах настоев."));

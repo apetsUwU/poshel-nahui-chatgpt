@@ -4,11 +4,15 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.ActionResult;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.command.CommandSource;
@@ -141,6 +145,36 @@ public class LegendsRebornMod implements ModInitializer {
         LegendsBlocks.register();
         LegendsItems.register();
         LegendsEntities.registerAttributes();
+
+        // Feeding a Forest Wisp its native berry grants a short blessing of the grove.
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (entity.getType() != LegendsEntities.FOREST_WISP
+                    || !player.getStackInHand(hand).isOf(LegendsItems.WISP_BERRY)) {
+                return ActionResult.PASS;
+            }
+            if (world.isClient) return ActionResult.SUCCESS;
+
+            if (player.getItemCooldownManager().isCoolingDown(LegendsItems.WISP_BERRY)) {
+                player.sendMessage(Text.literal("§7Лесной огонёк ещё не готов принять новую ягоду."), true);
+                return ActionResult.SUCCESS;
+            }
+
+            ItemStack offering = player.getStackInHand(hand);
+            if (!player.getAbilities().creativeMode) offering.decrement(1);
+            player.getItemCooldownManager().set(LegendsItems.WISP_BERRY, 20 * 60);
+            player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.NIGHT_VISION, 20 * 45, 0, false, false, true));
+            player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.LUCK, 20 * 30, 0, false, false, true));
+
+            if (world instanceof ServerWorld serverWorld) {
+                serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER,
+                        entity.getX(), entity.getY() + 0.45D, entity.getZ(),
+                        12, 0.28D, 0.22D, 0.28D, 0.02D);
+            }
+            player.sendMessage(Text.literal("§aЛесной огонёк принял ягоду. Благословение чащи: Ночное зрение и Удача!"), false);
+            return ActionResult.SUCCESS;
+        });
 
         ServerPlayNetworking.registerGlobalReceiver(CAST_PACKET,
                 (server, player, handler, buf, responseSender) ->
