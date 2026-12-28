@@ -1,7 +1,8 @@
 {
   "key.legends_reborn_core.cast": "Cast ability",
   "category.legends_reborn_core": "LEGENDS: Reborn",
-  "itemGroup.legends_reborn_core.adventurers": "LEGENDS: Reborn",
+  "itemGroup.legends_reborn_core.adventurers": "LEGENDS: Reborn — Adventurers",
+  "item.legends_reborn_core.field_guide": "Field Guide",
   "item.legends_reborn_core.rune_shard": "Rune Shard",
   "item.legends_reborn_core.mana_crystal": "Mana Crystal",
   "item.legends_reborn_core.wayfinder_charm": "Wayfinder Charm",
