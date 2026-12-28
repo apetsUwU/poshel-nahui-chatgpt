@@ -47,12 +47,14 @@ tasks.register('generateLegendsTextures') {
         def root = generatedTextureResources.get().dir('assets/legends_reborn_core/textures/item').asFile
         root.mkdirs()
 
-        def glow = { Graphics2D gg, double cx, double cy, float radius, Color c ->
+        def glow = { Graphics2D gg, Number cx, Number cy, Number radius, Color c ->
+            double gx=cx.doubleValue(), gy=cy.doubleValue()
+            float gr=radius.floatValue()
             Color mid = new Color(c.red, c.green, c.blue, Math.max(0, (int)(c.alpha * 0.32)))
             Color clear = new Color(c.red, c.green, c.blue, 0)
-            gg.setPaint(new RadialGradientPaint(new Point2D.Double(cx, cy), radius,
+            gg.setPaint(new RadialGradientPaint(new Point2D.Double(gx, gy), gr,
                     [0.0f, 0.48f, 1.0f] as float[], [c, mid, clear] as Color[]))
-            gg.fill(new Ellipse2D.Double(cx-radius, cy-radius, radius*2, radius*2))
+            gg.fill(new Ellipse2D.Double(gx-gr, gy-gr, gr*2, gr*2))
         }
         def poly = { Graphics2D gg, List points, Paint paint, Color outline, float width ->
             Path2D.Double p = new Path2D.Double()
