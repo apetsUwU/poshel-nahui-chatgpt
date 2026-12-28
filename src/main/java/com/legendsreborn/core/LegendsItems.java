@@ -13,25 +13,35 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-/** All visible LEGENDS prototype items and their creative tab. */
+/** All visible LEGENDS items and their creative tab. */
 public final class LegendsItems {
     public static final RegistryKey<ItemGroup> GROUP_KEY = RegistryKey.of(
             RegistryKeys.ITEM_GROUP, new Identifier(LegendsRebornMod.MOD_ID, "adventurers"));
 
-    public static final Item RUNE_SHARD = register("rune_shard", new Item(new Item.Settings()));
-    public static final Item MANA_CRYSTAL = register("mana_crystal", new Item(new Item.Settings()));
+    public static final Item FIELD_GUIDE = register("field_guide",
+            new FieldGuideItem(new Item.Settings().maxCount(1)));
+    public static final Item RUNE_SHARD = register("rune_shard", new LoreItem(new Item.Settings(),
+            "Редкий фрагмент древней руны.", "Материал для будущих рецептов улучшения снаряжения."));
+    public static final Item MANA_CRYSTAL = register("mana_crystal", new LoreItem(new Item.Settings(),
+            "Кристалл, наполненный магической энергией.", "В этой версии пока не имеет рецепта применения."));
     public static final Item WAYFINDER_CHARM = register("wayfinder_charm",
             new WayfinderCharmItem(new Item.Settings().maxCount(16)));
     public static final Item WISP_BERRY = register("wisp_berry",
-            new Item(new Item.Settings().food(new FoodComponent.Builder()
-                    .hunger(4).saturationModifier(0.5F).build())));
-
-    public static final Item WARRIOR_SIGIL = register("warrior_sigil", new Item(new Item.Settings()));
-    public static final Item ARCHER_SIGIL = register("archer_sigil", new Item(new Item.Settings()));
-    public static final Item MAGE_SIGIL = register("mage_sigil", new Item(new Item.Settings()));
-    public static final Item ASSASSIN_SIGIL = register("assassin_sigil", new Item(new Item.Settings()));
-    public static final Item PALADIN_SIGIL = register("paladin_sigil", new Item(new Item.Settings()));
-    public static final Item DRUID_SIGIL = register("druid_sigil", new Item(new Item.Settings()));
+            new LoreItem(new Item.Settings().food(new FoodComponent.Builder()
+                    .hunger(4).saturationModifier(0.5F).build()),
+                    "Съедобная ягода лесных огоньков.", "Восстанавливает голод."));
+    public static final Item WARRIOR_SIGIL = register("warrior_sigil", new LoreItem(new Item.Settings(),
+            "Знак пути воина.", "Класс выбирается командой /legends choose warrior."));
+    public static final Item ARCHER_SIGIL = register("archer_sigil", new LoreItem(new Item.Settings(),
+            "Знак пути лучника.", "Класс выбирается командой /legends choose archer."));
+    public static final Item MAGE_SIGIL = register("mage_sigil", new LoreItem(new Item.Settings(),
+            "Знак пути мага.", "Класс выбирается командой /legends choose mage."));
+    public static final Item ASSASSIN_SIGIL = register("assassin_sigil", new LoreItem(new Item.Settings(),
+            "Знак пути ассасина.", "Класс выбирается командой /legends choose assassin."));
+    public static final Item PALADIN_SIGIL = register("paladin_sigil", new LoreItem(new Item.Settings(),
+            "Знак пути паладина.", "Класс выбирается командой /legends choose paladin."));
+    public static final Item DRUID_SIGIL = register("druid_sigil", new LoreItem(new Item.Settings(),
+            "Знак пути друида.", "Класс выбирается командой /legends choose druid."));
 
     public static final Item FOREST_WISP_SPAWN_EGG = register("forest_wisp_spawn_egg",
             new SpawnEggItem(LegendsEntities.FOREST_WISP, 0x62CDB8, 0xD6FFF1, new Item.Settings()));
@@ -49,6 +59,7 @@ public final class LegendsItems {
                         .icon(() -> new ItemStack(WAYFINDER_CHARM))
                         .displayName(Text.translatable("itemGroup.legends_reborn_core.adventurers"))
                         .entries((context, entries) -> {
+                            entries.add(FIELD_GUIDE);
                             entries.add(WAYFINDER_CHARM);
                             entries.add(RUNE_SHARD);
                             entries.add(MANA_CRYSTAL);
