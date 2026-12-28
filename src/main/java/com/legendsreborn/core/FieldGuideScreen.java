@@ -59,7 +59,7 @@ public final class FieldGuideScreen extends Screen {
         Entry e=ENTRIES.get(selected);
         int px=x+290;
         ctx.drawTextWithShadow(textRenderer,open(e)?e.type():"НЕИЗВЕСТНАЯ ЗАПИСЬ",px,y+84,0xFF97703E);
-        ctx.drawCenteredTextWithShadow(textRenderer,open(e)?e.title():"Запечатанная страница",px+122,y+105,0xFF49321D);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal(open(e)?e.title():"Запечатанная страница"),px+122,y+105,0xFF49321D);
         ctx.fill(px,y+124,x+W-22,y+126,0xFFB49A70);
         wrap(ctx,open(e)?e.description():"Эта страница пока закрыта. Продолжай исследовать мир и находить новые предметы.",px,y+142,250,0xFF4F3A25,5);
         if(open(e))wrap(ctx,e.details(),px,y+216,250,0xFF70502D,6);
