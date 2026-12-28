@@ -1,4 +1,4 @@
-# LEGENDS: Reborn Core 0.8.0
+# LEGENDS: Reborn Core 0.9.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
@@ -12,11 +12,11 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 - Defensive passive bonuses beyond vanilla potion effects: +20% armour value, +2 or +3 armour toughness and +35% knockback resistance, depending on the talents learned.
 - RPG experience from defeating hostile mobs, with extra rewards from elite enemies and bosses.
 - **B** opens the talent tree; **R** activates the class ability. Both keybinds can be changed in Controls.
-- A parchment-style **Полевой журнал** with native-size, no-shadow text, clear pagination and discovery-gated entries.
+- A parchment-style **Полевой журнал** with native-size, no-shadow text, clear pagination, discovery-gated entries and a matching in-game item icon on each relevant page (including tool, armor and class sets).
 - Four alchemy items: Monster Essence, Healing Draught, Mana Tonic and Guardian Elixir.
 - A starter runic gathering kit: **Руническая кирка** with a clearly double-ended pick head and **Руническая лопата** with a broad spade blade.
 - A full four-piece **Руническая броня** set with its own armour-layer textures.
-- Original 256x256 fantasy inventory icons with metallic bevels, leather grain, luminous crystals, distinct tool silhouettes and animated reflective light sweeps (16 frames, 20 FPS with interpolation), generated during the Gradle build.
+- Original 256x256 inventory icons rendered in a clean 64px Minecraft-style pixel grid, with material-specific color ramps, clear silhouettes, directional highlights and restrained rune glows. Item animations use 16 frames at 20 FPS with subtle interpolated sheen.
 - One-time class respecialisation through the expensive Class Reforging Sigil (4 Netherite Ingots, 4 Echo Shards, 1 Nether Star).
 
 ## Runic starter equipment
@@ -47,7 +47,7 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
 2. Remove older LEGENDS JAR files from the instance's `mods` folder.
-3. Put `legends-reborn-core-0.8.0.jar` in the folder.
+3. Put `legends-reborn-core-0.9.0.jar` in the folder.
 4. Launch the Fabric profile.
 
 The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creature models, dungeons, equipment progression, additional dimensions and more unique enemies are future development work.
