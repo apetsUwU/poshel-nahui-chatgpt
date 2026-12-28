@@ -1,4 +1,4 @@
-# LEGENDS: Reborn Core 0.7.0
+# LEGENDS: Reborn Core 0.8.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
@@ -6,7 +6,7 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 - Six playable classes with the first-join class selection screen.
 - A larger, branch-focused talent interface with 72 talents in total (12 per class).
-- **72 individual animated talent icons** generated as 4-frame rune badges. Hovering a node displays its full description.
+- **72 individual animated talent icons** generated as 12-frame rune badges with 20 FPS updates. Hovering a node displays its full description.
 - Specialisation rules: choose one primary branch first. After learning three talents in it, only the adjacent branch opens; the third branch remains sealed. The primary branch is saved per player and reset by the one-time class change.
 - Talent tiers unlock at RPG levels 1, 5, 10 and 15. Every node also requires its previous node in that branch.
 - Defensive passive bonuses beyond vanilla potion effects: +20% armour value, +2 or +3 armour toughness and +35% knockback resistance, depending on the talents learned.
@@ -14,9 +14,9 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 - **B** opens the talent tree; **R** activates the class ability. Both keybinds can be changed in Controls.
 - A parchment-style **Полевой журнал** with native-size, no-shadow text, clear pagination and discovery-gated entries.
 - Four alchemy items: Monster Essence, Healing Draught, Mana Tonic and Guardian Elixir.
-- A starter runic gathering kit: **Руническая кирка** and **Руническая лопата**.
+- A starter runic gathering kit: **Руническая кирка** with a clearly double-ended pick head and **Руническая лопата** with a broad spade blade.
 - A full four-piece **Руническая броня** set with its own armour-layer textures.
-- Original animated item textures with drop shadows, highlights and small moving glints, generated during the Gradle build.
+- Original 256x256 fantasy inventory icons with metallic bevels, leather grain, luminous crystals, distinct tool silhouettes and animated reflective light sweeps (16 frames, 20 FPS with interpolation), generated during the Gradle build.
 - One-time class respecialisation through the expensive Class Reforging Sigil (4 Netherite Ingots, 4 Echo Shards, 1 Nether Star).
 
 ## Runic starter equipment
@@ -47,7 +47,7 @@ Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
 1. Install Fabric Loader for Minecraft 1.20.1 and Fabric API 0.92.2+1.20.1.
 2. Remove older LEGENDS JAR files from the instance's `mods` folder.
-3. Put `legends-reborn-core-0.7.0.jar` in the folder.
+3. Put `legends-reborn-core-0.8.0.jar` in the folder.
 4. Launch the Fabric profile.
 
 The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creature models, dungeons, equipment progression, additional dimensions and more unique enemies are future development work.
