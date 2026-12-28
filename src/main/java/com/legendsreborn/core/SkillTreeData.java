@@ -19,7 +19,7 @@ final class SkillTreeData {
                     new Node("warrior_charge", "Стремительный натиск", "Скорость II", 5, "Дополнительно усиливает скорость передвижения.", "warrior_charge"),
                     new Node("warrior_spring", "Стальная поступь", "Прыгучесть II", 10, "Увеличивает высоту прыжка.", "warrior_spring"),
                     new Node("warrior_storm", "Буря клинков", "Скорость III", 15, "Повышает скорость атаки и помогает чаще наносить удары.", "warrior_storm")
-            );,
+            );
             case "archer" -> List.of(
                     new Node("archer_quick_step", "Лёгкий шаг", "Скорость I", 1, "Повышает скорость передвижения.", "archer_quick_step"),
                     new Node("archer_falcon_stride", "Шаг сокола", "Скорость II", 5, "Ещё сильнее ускоряет передвижение.", "archer_falcon_stride"),
@@ -33,7 +33,7 @@ final class SkillTreeData {
                     new Node("archer_hunters_instinct", "Инстинкт охотника", "Удача II", 5, "Сильнее повышает удачу.", "archer_hunters_instinct"),
                     new Node("archer_pathfinder", "Следопыт", "Ночное зрение", 10, "Даёт ночное зрение для исследования тёмных мест.", "archer_pathfinder"),
                     new Node("archer_stillwater", "Тихая вода", "Подводное дыхание", 15, "Позволяет дольше находиться под водой.", "archer_stillwater")
-            );,
+            );
             case "mage" -> List.of(
                     new Node("mage_arcane_guard", "Чародейская защита", "Сопротивление I", 1, "Снижает входящий урон.", "mage_arcane_guard"),
                     new Node("mage_prismatic_ward", "Призматический щит", "Сопротивление II", 5, "Усиливает магическую защиту и снижает входящий урон.", "mage_prismatic_ward"),
@@ -47,7 +47,7 @@ final class SkillTreeData {
                     new Node("mage_astral_focus", "Астральный фокус", "Ночное зрение", 5, "Даёт ночное зрение.", "mage_astral_focus"),
                     new Node("mage_gravity_bend", "Искажение гравитации", "Замедленное падение", 10, "Замедляет падение.", "mage_gravity_bend"),
                     new Node("mage_overcharge", "Перегрузка", "Доп. здоровье II", 15, "Увеличивает максимальное здоровье на 8 единиц.", "mage_overcharge")
-            );,
+            );
             case "assassin" -> List.of(
                     new Node("assassin_swift_reflex", "Быстрые рефлексы", "Скорость II", 1, "Повышает скорость передвижения и помогает быстро менять позицию.", "assassin_swift_reflex"),
                     new Node("assassin_shadowstep", "Шаг из тени", "Скорость III", 5, "Ещё сильнее ускоряет передвижение.", "assassin_shadowstep"),
@@ -61,7 +61,7 @@ final class SkillTreeData {
                     new Node("assassin_dark_hunger", "Тёмная жажда", "Регенерация II", 5, "Усиливает восстановление здоровья.", "assassin_dark_hunger"),
                     new Node("assassin_veil", "Покров ночи", "Невидимость", 10, "Даёт невидимость и ночное зрение.", "assassin_veil"),
                     new Node("assassin_blitz", "Молниеносный выпад", "Скорость III", 15, "Сильно повышает скорость передвижения.", "assassin_blitz")
-            );,
+            );
             case "paladin" -> List.of(
                     new Node("paladin_aegis", "Эгида", "Сопротивление I", 1, "Снижает входящий урон.", "paladin_aegis"),
                     new Node("paladin_bulwark", "Оплот", "Сопротивление II", 5, "Повышает эффективность брони на 20%.", "paladin_bulwark"),
@@ -75,7 +75,7 @@ final class SkillTreeData {
                     new Node("paladin_judgement", "Правосудие", "Сопротивление II", 5, "Значительно усиливает сопротивление входящему урону.", "paladin_judgement"),
                     new Node("paladin_hallowed_ground", "Святая земля", "Сопротивление II", 10, "Дополнительно повышает эффективность брони.", "paladin_hallowed_ground"),
                     new Node("paladin_martyr", "Мученик", "Регенерация III", 15, "Сильно ускоряет восстановление здоровья.", "paladin_martyr")
-            );,
+            );
             case "druid" -> List.of(
                     new Node("druid_natures_boon", "Дар природы", "Регенерация I", 1, "Постепенно восстанавливает здоровье.", "druid_natures_boon"),
                     new Node("druid_living_bark", "Живая кора", "Сопротивление I", 5, "Кожа становится крепче и снижает входящий урон.", "druid_living_bark"),
