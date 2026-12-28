@@ -87,13 +87,13 @@ tasks.register('generateLegendsTextures') {
                     int green = (argb >>> 8) & 255
                     int blue = argb & 255
                     int spread = Math.max(red, Math.max(green, blue)) - Math.min(red, Math.min(green, blue))
-                    int luminance = (red * 299 + green * 587 + blue * 114) / 1000
+                    int luminance = (red * 299 + green * 587 + blue * 114).intdiv(1000)
                     boolean metalPixel = spread <= 12 && luminance >= 60
                     if (!neutralPixelsOnly || metalPixel) {
                         // Preserve each vanilla pixel's brightness while shifting only its colour to runic steel.
-                        int rr = Math.min(255, 28 + luminance * 52 / 100)
-                        int gg = Math.min(255, 37 + luminance * 58 / 100)
-                        int bb = Math.min(255, 52 + luminance * 66 / 100)
+                        int rr = Math.min(255, 28 + (luminance * 52).intdiv(100))
+                        int gg = Math.min(255, 37 + (luminance * 58).intdiv(100))
+                        int bb = Math.min(255, 52 + (luminance * 66).intdiv(100))
                         recolored.setRGB(x, y, (alpha << 24) | (rr << 16) | (gg << 8) | bb)
                     } else {
                         recolored.setRGB(x, y, argb)
