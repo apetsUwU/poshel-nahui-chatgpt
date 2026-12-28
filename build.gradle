@@ -1,3 +1,7 @@
+import java.awt.image.BufferedImage
+import java.awt.Color
+import javax.imageio.ImageIO
+
 plugins {
     id 'fabric-loom' version '1.6-SNAPSHOT'
 }
@@ -21,7 +25,89 @@ dependencies {
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
 }
 
+// Generate original 16x16 pixel-art icons during the build so the textures ship inside the JAR.
+def generatedTextureResources = layout.buildDirectory.dir('generated/legendsTextures')
+sourceSets.main.resources.srcDir(generatedTextureResources)
+
+tasks.register('generateLegendsTextures') {
+    outputs.dir(generatedTextureResources)
+    doLast {
+        def root = generatedTextureResources.get().dir('assets/legends_reborn_core/textures/item').asFile
+        root.mkdirs()
+        def palettes = [
+            guide: [0x49302D, 0x9B7045, 0xE8D39A, 0xFFF0C2],
+            rune:  [0x563C9B, 0x8062D6, 0xC6B5FF, 0xF3EFFF],
+            mana:  [0x176C91, 0x35B8D1, 0x9AF4F0, 0xE2FFFF],
+            charm: [0x7B5525, 0xD39B42, 0xFFE08A, 0xFFF4C7],
+            berry: [0x4C8A37, 0xA52F70, 0xE95B9A, 0xFFD4E8],
+            warrior: [0x762F2B, 0xB94C3D, 0xF0B45C, 0xFFE2A0],
+            archer: [0x315B35, 0x5D9A4D, 0xB6D66E, 0xE9F6B5],
+            mage: [0x453A91, 0x7667D8, 0xB7A9FF, 0xF0EAFF],
+            assassin: [0x292B3B, 0x555A78, 0xA3A8C8, 0xE8E9F5],
+            paladin: [0x8B6A25, 0xD5B34C, 0xFFF0A3, 0xFFFFFF],
+            druid: [0x315D3B, 0x4E9860, 0xA8D98A, 0xE9FFD3]
+        ]
+        def files = [
+            field_guide: 'guide', rune_shard: 'rune', mana_crystal: 'mana',
+            wayfinder_charm: 'charm', wisp_berry: 'berry',
+            warrior_sigil: 'warrior', archer_sigil: 'archer', mage_sigil: 'mage',
+            assassin_sigil: 'assassin', paladin_sigil: 'paladin', druid_sigil: 'druid'
+        ]
+        files.each { filename, kind ->
+            def image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
+            def p = palettes[kind].collect { new Color((int)it) }
+            def put = { int x, int y, Color color ->
+                if (x >= 0 && x < 16 && y >= 0 && y < 16) image.setRGB(x, y, color.getRGB())
+            }
+            if (kind == 'guide') {
+                for (int y=2; y<=13; y++) for (int x=2; x<=13; x++) put(x,y, p[0])
+                for (int y=3; y<=12; y++) for (int x=4; x<=12; x++) put(x,y, p[2])
+                for (int y=2; y<=13; y++) put(3,y,p[1])
+                for (int y=4; y<=11; y++) put(8,y,p[1])
+                for (int x=5; x<=7; x++) { put(x,5,p[1]); put(x,9,p[1]) }
+                put(5,4,p[3]); put(6,4,p[3])
+            } else if (kind == 'charm') {
+                for (int y=2; y<=13; y++) for (int x=2; x<=13; x++) {
+                    int dx=x-8, dy=y-7
+                    if (dx*dx+dy*dy <= 36 && dx*dx+dy*dy >= 16) put(x,y,p[1])
+                }
+                for (int y=5; y<=10; y++) for (int x=5; x<=10; x++) {
+                    if (Math.abs(x-8)+Math.abs(y-7) <= 4) put(x,y,p[2])
+                }
+                put(7,6,p[3]); put(8,5,p[3])
+            } else if (kind == 'berry') {
+                for (int y=4; y<=12; y++) for (int x=3; x<=12; x++) {
+                    int dx=x-8, dy=y-8
+                    if (dx*dx+dy*dy <= 22) put(x,y,p[1])
+                }
+                put(7,3,p[0]); put(8,2,p[2]); put(9,3,p[2]); put(10,4,p[0])
+                put(6,6,p[3]); put(9,8,p[2]); put(7,10,p[0])
+            } else {
+                // Gem for rune/mana; shield-shaped class crests for the six paths.
+                for (int y=2; y<=13; y++) {
+                    int half = (y <= 7) ? (y-1) : (14-y)
+                    for (int x=8-half; x<=8+half; x++) {
+                        if (kind == 'rune' || kind == 'mana') put(x,y,p[1])
+                        else put(x,y,p[0])
+                    }
+                }
+                for (int y=3; y<=11; y++) for (int x=6; x<=10; x++) {
+                    if (kind == 'rune' || kind == 'mana') put(x,y,p[2])
+                    else put(x,y,p[1])
+                }
+                put(7,4,p[3]); put(8,3,p[3])
+                if (!(kind == 'rune' || kind == 'mana')) {
+                    for (int x=6; x<=10; x++) put(x,7,p[2])
+                    put(8,6,p[3]); put(8,8,p[3])
+                }
+            }
+            ImageIO.write(image, 'png', new File(root, filename + '.png'))
+        }
+    }
+}
+
 processResources {
+    dependsOn tasks.named('generateLegendsTextures')
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
