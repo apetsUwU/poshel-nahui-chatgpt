@@ -270,7 +270,7 @@ tasks.register('generateLegendsTextures') {
         talentIds.eachWithIndex { id, talentIndex ->
             def palette=talentPalettes[id.split('_')[0]]
             int glyph=talentIndex % 8
-            int runeVariant=(int)(talentIndex / 8)
+            int runeVariant=((int)talentIndex).intdiv(8)
             def sheet=new BufferedImage(16,64,BufferedImage.TYPE_INT_ARGB)
             for(int frame=0;frame<4;frame++) {
                 def put={ int x,int y,Number color ->
@@ -320,7 +320,7 @@ tasks.register('generateLegendsTextures') {
                     put(sx,sy,(j%2==0)?palette[2]:palette[0])
                 }
                 put(4+(((int)talentIndex)%8),3,palette[2])
-                put(3,4+(((int)talentIndex/2)%8),palette[1])
+                put(3,4+(((int)talentIndex).intdiv(2)%8),palette[1])
                 int flicker=frame%2==0?palette[2]:palette[1]
                 int sparkleX=2+(Math.abs((int)id.hashCode()+(int)frame*3)%12)
                 int sparkleY=2+(Math.abs(((int)id.hashCode()).intdiv(5)+(int)frame*4)%12)
@@ -336,7 +336,7 @@ tasks.register('generateLegendsTextures') {
         [1,2].each { layer ->
             def armor=new BufferedImage(64,32,BufferedImage.TYPE_INT_ARGB)
             for(int yy=0;yy<32;yy++) for(int xx=0;xx<64;xx++) {
-                int tile=(xx/8+yy/8+layer)%4
+                int tile=(xx.intdiv(8)+yy.intdiv(8)+layer)%4
                 int color=tile==0?0xFF243447:(tile==1?0xFF405A70:(tile==2?0xFF68849A:0xFF35495E))
                 if(yy%8==0 || xx%16==0) color=0xFF172331
                 if((xx%16==7 && yy%8>1) || (yy%8==7 && xx%16>2)) color=0xFFC9A85E
