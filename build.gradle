@@ -356,7 +356,7 @@ tasks.register('generateLegendsTextures') {
                 fg.drawImage(baseImage,0,0,null)
                 float shift=-55f+(frame/(float)frames)*370f
                 fg.setComposite(AlphaComposite.SrcAtop)
-                fg.setPaint(new LinearGradientPaint(new Point2D.Float(shift-52f,0f),new Point2D.Float(shift+52f,256f),
+                fg.setPaint(new LinearGradientPaint(new Point2D.Double((double)shift-52.0d,0.0d),new Point2D.Double((double)shift+52.0d,256.0d),
                         [0f,0.42f,0.58f,1f] as float[],
                         [new Color(255,255,255,0),new Color(255,255,255,10),new Color(255,255,255,76),new Color(255,255,255,0)] as Color[]))
                 fg.fillRect(0,0,256,256)
