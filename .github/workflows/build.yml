@@ -24,7 +24,7 @@ jobs:
         run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: legends-reborn-core-1.1.1
+          name: legends-reborn-core-1.1.2
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

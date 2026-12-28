@@ -21,7 +21,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.1.1'
+version = '1.1.2'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -457,29 +457,33 @@ tasks.register('generateLegendsTextures') {
             'wayfarer_contract','smith_contract','moonleaf_tonic',
             'runic_pickaxe','runic_shovel','runic_helmet','runic_chestplate','runic_leggings','runic_boots'
         ]
+        // Repaint every custom item as a crisp Minecraft-style inventory sprite.
+        // Existing silhouettes are reduced to a 16x16 pixel grid, semi-transparent glow is removed,
+        // and colours are snapped to a compact palette so the icons read like vanilla item textures.
         files.each { filename ->
-            BufferedImage baseImage=drawIcon(filename)
-            if(baseImage.width!=64 || baseImage.height!=64) throw new GradleException("Invalid icon size for " + filename)
-            int frames=16
-            BufferedImage animated=new BufferedImage(256,256*frames,BufferedImage.TYPE_INT_ARGB)
-            for(int frame=0;frame<frames;frame++) {
-                BufferedImage frameImage=new BufferedImage(256,256,BufferedImage.TYPE_INT_ARGB)
-                Graphics2D fg=frameImage.createGraphics()
-                fg.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
-                fg.drawImage(baseImage,0,0,256,256,null)
-                float shift=-55f+(frame/(float)frames)*370f
-                fg.setComposite(AlphaComposite.SrcAtop)
-                fg.setPaint(new LinearGradientPaint(new Point2D.Double((double)shift-52.0d,0.0d),new Point2D.Double((double)shift+52.0d,256.0d),
-                        [0f,0.42f,0.58f,1f] as float[],
-                        [new Color(255,255,255,0),new Color(255,255,255,4),new Color(255,255,255,34),new Color(255,255,255,0)] as Color[]))
-                fg.fillRect(0,0,256,256)
-                fg.dispose()
-                Graphics2D out=animated.createGraphics()
-                out.drawImage(frameImage,0,frame*256,null)
-                out.dispose()
+            BufferedImage source=drawIcon(filename)
+            if(source.width!=64 || source.height!=64) throw new GradleException("Invalid source icon size for " + filename)
+            BufferedImage sprite=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
+            Graphics2D pixel=sprite.createGraphics()
+            pixel.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+            pixel.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_OFF)
+            pixel.drawImage(source,0,0,16,16,null)
+            pixel.dispose()
+            for(int py=0;py<16;py++) for(int px=0;px<16;px++) {
+                int argb=sprite.getRGB(px,py)
+                int alpha=(argb>>>24)&255
+                if(alpha<150) {
+                    sprite.setRGB(px,py,0)
+                } else {
+                    int rr=(argb>>>16)&255, gg=(argb>>>8)&255, bb=argb&255
+                    // Compact stepped shades; retain the hue but remove smooth vector gradients.
+                    rr=Math.max(0,Math.min(255,Math.round(rr/32f)*32))
+                    gg=Math.max(0,Math.min(255,Math.round(gg/32f)*32))
+                    bb=Math.max(0,Math.min(255,Math.round(bb/32f)*32))
+                    sprite.setRGB(px,py,(0xFF<<24)|(rr<<16)|(gg<<8)|bb)
+                }
             }
-            ImageIO.write(animated,'png',new File(root,filename+'.png'))
-            new File(root,filename+'.png.mcmeta').text='{"animation":{"frametime":1,"interpolate":true}}'
+            ImageIO.write(sprite,'png',new File(root,filename+'.png'))
         }
 
         // Every talent gets its own unique, animated rune icon.
@@ -558,44 +562,52 @@ tasks.register('generateLegendsTextures') {
             ImageIO.write(sheet,'png',new File(talentRoot,id+'.png'))
         }
 
-        // Vanilla-style ore textures: stone noise base plus irregular, connected mineral flecks.
-        // Keep the familiar iron-ore silhouette and pixel density; only the mineral palette differs.
+        // Use the real Minecraft 1.20.1 stone texture from the resolved game jar,
+        // then overlay irregular mineral clusters in the same pixel language as vanilla ores.
+        def minecraftFiles=configurations.findByName('minecraft')?.files ?: [] as Set
+        def gameJars=[]
+        gameJars.addAll(minecraftFiles.findAll { it.isFile() && it.name.endsWith('.jar') })
+        def loomCache=new File(gradle.gradleUserHomeDir,'caches/fabric-loom')
+        if(loomCache.exists()) gameJars.addAll(fileTree(loomCache).matching { include '**/*.jar' }.files)
+        BufferedImage vanillaStone=null
+        gameJars.unique().each { jarFile ->
+            if(vanillaStone==null) {
+                try {
+                    java.util.zip.ZipFile zip=new java.util.zip.ZipFile(jarFile)
+                    def entry=zip.getEntry('assets/minecraft/textures/block/stone.png')
+                    if(entry!=null) vanillaStone=ImageIO.read(zip.getInputStream(entry))
+                    zip.close()
+                } catch(Exception ignored) { }
+            }
+        }
+        if(vanillaStone==null || vanillaStone.width!=16 || vanillaStone.height!=16) {
+            throw new GradleException('Could not read the vanilla 1.20.1 stone texture from the Minecraft game jar')
+        }
         def blockRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/block').asFile
         blockRoot.mkdirs()
         ['ancient_heart_ore','moonstone_ore'].each { kind ->
             def image=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
             Random textureRandom=new Random(kind.hashCode())
             boolean moon=kind=='moonstone_ore'
-            int[][] stonePalette=moon
-                    ? [[91,94,99],[105,108,113],[119,121,125],[79,83,89]]
-                    : [[91,91,91],[105,105,105],[119,119,119],[79,79,79]]
             int[][] orePalette=moon
-                    ? [[105,151,166],[126,180,193],[148,199,207],[83,126,145]]
-                    : [[139,83,55],[166,104,68],[190,127,82],[112,65,49]]
-            // Hand-shaped, uneven clusters echo the vanilla iron ore distribution.
+                    ? [[91,133,148],[119,164,177],[151,190,197],[70,111,132]]
+                    : [[126,69,46],[157,91,57],[190,123,76],[94,51,39]]
             def flecks=[
-                [2,2],[3,2],[2,3],[3,3],[4,3],
+                [1,2],[2,2],[2,3],[3,3],[4,3],
                 [9,1],[10,1],[11,1],[10,2],[11,2],[12,2],
                 [7,7],[8,7],[9,7],[8,8],[9,8],[10,8],[9,9],
                 [2,11],[3,11],[4,11],[3,12],[4,12],[5,12],[4,13],
                 [13,13],[14,13],[13,14]
             ] as Set
             for(int y=0;y<16;y++) for(int x=0;x<16;x++) {
-                int baseIndex=textureRandom.nextInt(100)<64?0:(textureRandom.nextInt(100)<68?1:(textureRandom.nextInt(100)<55?2:3))
-                int[] stone=stonePalette[baseIndex]
-                int r=stone[0],g=stone[1],bl=stone[2]
-                // Small deterministic mineral flecks, with dark edges and occasional lighter pixels.
+                int stone=vanillaStone.getRGB(x,y)
+                int r=(stone>>>16)&255, g=(stone>>>8)&255, bl=stone&255
                 if(flecks.contains([x,y])) {
-                    int oreIndex=((x*7+y*11+textureRandom.nextInt(5))%4)
-                    int[] ore=orePalette[oreIndex]
-                    r=ore[0];g=ore[1];bl=ore[2]
-                    if((x+y)%5==0) { r-=17;g-=17;bl-=17 }
+                    int[] ore=orePalette[(x*7+y*11+textureRandom.nextInt(5))%orePalette.length]
+                    r=ore[0]; g=ore[1]; bl=ore[2]
+                    if((x+y)%5==0) { r=Math.max(0,r-24); g=Math.max(0,g-24); bl=Math.max(0,bl-24) }
+                    else if((x+y)%7==0) { r=Math.min(255,r+18); g=Math.min(255,g+18); bl=Math.min(255,bl+18) }
                 }
-                // Subtle stone grain outside the ore; no gradients, glow or geometric rectangles.
-                if(!flecks.contains([x,y]) && textureRandom.nextInt(13)==0) {
-                    r+=7;g+=7;bl+=7
-                }
-                r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));bl=Math.max(0,Math.min(255,bl))
                 image.setRGB(x,y,(0xFF<<24)|(r<<16)|(g<<8)|bl)
             }
             ImageIO.write(image,'png',new File(blockRoot,kind+'.png'))
