@@ -44,8 +44,8 @@ public final class MythicForgeScreenHandler extends ScreenHandler {
             }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 124 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col, 8 + col * 18, 182));
+            addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 148 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col, 8 + col * 18, 206));
     }
 
     @Override
