@@ -23,7 +23,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.4.5'
+version = '1.4.6'
 
 base { archivesName = 'legends-reborn-core' }
 
