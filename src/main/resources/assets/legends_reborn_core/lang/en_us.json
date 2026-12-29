@@ -51,5 +51,17 @@
   "item.legends_reborn_core.mythic_runeblade": "Mythic Runeblade",
   "item.legends_reborn_core.mythic_forge": "Mythic Forge",
   "block.legends_reborn_core.starsteel_ore": "Starsteel Ore",
-  "block.legends_reborn_core.verdant_crystal_ore": "Verdant Crystal Ore"
+  "block.legends_reborn_core.verdant_crystal_ore": "Verdant Crystal Ore",
+  "item.legends_reborn_core.quarry_reforge_stone": "Quarry Reforge Stone",
+  "item.legends_reborn_core.prospector_reforge_stone": "Prospector Reforge Stone",
+  "item.legends_reborn_core.silk_reforge_stone": "Silk Reforge Stone",
+  "item.legends_reborn_core.steadfast_reforge_stone": "Steadfast Reforge Stone",
+  "item.legends_reborn_core.mending_reforge_stone": "Mending Reforge Stone",
+  "item.legends_reborn_core.diver_reforge_stone": "Diver Reforge Stone",
+  "item.legends_reborn_core.breath_reforge_stone": "Deep Breath Reforge Stone",
+  "item.legends_reborn_core.tide_reforge_stone": "Tide Reforge Stone",
+  "item.legends_reborn_core.frost_reforge_stone": "Frost Reforge Stone",
+  "item.legends_reborn_core.feather_reforge_stone": "Featherfall Reforge Stone",
+  "item.legends_reborn_core.briar_reforge_stone": "Briar Reforge Stone",
+  "item.legends_reborn_core.swift_reforge_stone": "Swift Sneak Reforge Stone"
 }
