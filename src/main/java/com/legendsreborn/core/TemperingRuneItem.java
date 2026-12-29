@@ -6,6 +6,10 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.PickaxeItem;
+import net.minecraft.item.ShovelItem;
+import net.minecraft.item.HoeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -34,7 +38,11 @@ public final class TemperingRuneItem extends Item {
         if (world.isClient) return TypedActionResult.success(rune, true);
         if (!(user instanceof ServerPlayerEntity player)) return TypedActionResult.fail(rune);
 
-        if (target.isEmpty() || !target.isDamageable()
+        boolean safeEquipment = target.getItem() instanceof ArmorItem
+                || target.getItem() instanceof PickaxeItem
+                || target.getItem() instanceof ShovelItem
+                || target.getItem() instanceof HoeItem;
+        if (target.isEmpty() || !target.isDamageable() || !safeEquipment
                 || !LegendsRebornMod.MOD_ID.equals(Registries.ITEM.getId(target.getItem()).getNamespace())) {
             player.sendMessage(Text.literal("§cВо второй руке должен быть инструмент или броня LEGENDS."), true);
             return TypedActionResult.fail(rune);
