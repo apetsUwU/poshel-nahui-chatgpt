@@ -58,6 +58,9 @@ public final class VillageSpecialistEntity extends VillagerEntity {
         if (getCustomer() instanceof ServerPlayerEntity serverPlayer) {
             String role = LegendsEntities.specialistRole(getType());
             VillageTradeSystem.recordTrade(serverPlayer, role);
+            int journalFlag = "herbalist".equals(role) ? 512
+                    : "cartographer".equals(role) ? 1024 : 2048;
+            LegendsRebornMod.discoverLedgerFlag(serverPlayer, journalFlag);
         }
     }
 }
