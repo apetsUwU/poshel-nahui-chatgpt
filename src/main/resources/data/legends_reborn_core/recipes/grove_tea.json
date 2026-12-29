@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " M ",
+    "BSB",
+    " G "
+  ],
+  "key": {
+    "M": {
+      "item": "legends_reborn_core:moonleaf"
+    },
+    "B": {
+      "item": "legends_reborn_core:wisp_berry"
+    },
+    "S": {
+      "item": "minecraft:sugar"
+    },
+    "G": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "item": "legends_reborn_core:grove_tea",
+    "count": 2
+  }
+}

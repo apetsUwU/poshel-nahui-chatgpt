@@ -63,5 +63,20 @@
   "item.legends_reborn_core.frost_reforge_stone": "Камень инея",
   "item.legends_reborn_core.feather_reforge_stone": "Камень пера",
   "item.legends_reborn_core.briar_reforge_stone": "Камень шипов",
-  "item.legends_reborn_core.swift_reforge_stone": "Камень тени"
+  "item.legends_reborn_core.swift_reforge_stone": "Камень тени",
+  "item.legends_reborn_core.moonleaf_plant": "Лунолист",
+  "item.legends_reborn_core.starbloom_plant": "Звездоцвет",
+  "item.legends_reborn_core.wayfarer_board": "Доска путника",
+  "block.legends_reborn_core.moonleaf_plant": "Лунолист",
+  "block.legends_reborn_core.starbloom_plant": "Звездоцвет",
+  "block.legends_reborn_core.wayfarer_board": "Доска путника",
+  "item.legends_reborn_core.trail_rations": "Дорожный паёк",
+  "item.legends_reborn_core.grove_tea": "Чай чащи",
+  "item.legends_reborn_core.village_ledger": "Дорожный журнал",
+  "entity.legends_reborn_core.herbalist": "Травница",
+  "entity.legends_reborn_core.cartographer": "Странствующий картограф",
+  "entity.legends_reborn_core.archivist": "Летописец",
+  "item.legends_reborn_core.herbalist_spawn_egg": "Яйцо призыва травницы",
+  "item.legends_reborn_core.cartographer_spawn_egg": "Яйцо призыва картографа",
+  "item.legends_reborn_core.archivist_spawn_egg": "Яйцо призыва летописца"
 }

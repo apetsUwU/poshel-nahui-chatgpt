@@ -63,5 +63,20 @@
   "item.legends_reborn_core.frost_reforge_stone": "Frost Reforge Stone",
   "item.legends_reborn_core.feather_reforge_stone": "Featherfall Reforge Stone",
   "item.legends_reborn_core.briar_reforge_stone": "Briar Reforge Stone",
-  "item.legends_reborn_core.swift_reforge_stone": "Swift Sneak Reforge Stone"
+  "item.legends_reborn_core.swift_reforge_stone": "Swift Sneak Reforge Stone",
+  "item.legends_reborn_core.moonleaf_plant": "Moonleaf",
+  "item.legends_reborn_core.starbloom_plant": "Starbloom",
+  "item.legends_reborn_core.wayfarer_board": "Wayfarer Board",
+  "block.legends_reborn_core.moonleaf_plant": "Moonleaf",
+  "block.legends_reborn_core.starbloom_plant": "Starbloom",
+  "block.legends_reborn_core.wayfarer_board": "Wayfarer Board",
+  "item.legends_reborn_core.trail_rations": "Trail Rations",
+  "item.legends_reborn_core.grove_tea": "Grove Tea",
+  "item.legends_reborn_core.village_ledger": "Wayfarer's Ledger",
+  "entity.legends_reborn_core.herbalist": "Herbalist",
+  "entity.legends_reborn_core.cartographer": "Wandering Cartographer",
+  "entity.legends_reborn_core.archivist": "Archivist",
+  "item.legends_reborn_core.herbalist_spawn_egg": "Herbalist Spawn Egg",
+  "item.legends_reborn_core.cartographer_spawn_egg": "Cartographer Spawn Egg",
+  "item.legends_reborn_core.archivist_spawn_egg": "Archivist Spawn Egg"
 }

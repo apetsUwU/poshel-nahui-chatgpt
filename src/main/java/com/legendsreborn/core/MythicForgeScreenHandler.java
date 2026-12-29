@@ -30,39 +30,50 @@ public final class MythicForgeScreenHandler extends ScreenHandler {
         this.input = input;
         this.context = context;
         input.onOpen(playerInventory.player);
-        addSlot(new Slot(input, 0, 27, 49) {
+
+        addSlot(new Slot(input, 0, 15, 57) {
             @Override public boolean canInsert(ItemStack stack) { return stack.isOf(LegendsItems.RUNE_SHARD); }
         });
-        addSlot(new Slot(input, 1, 53, 49) {
+        addSlot(new Slot(input, 1, 50, 57) {
             @Override public boolean canInsert(ItemStack stack) {
                 return stack.isOf(LegendsItems.STARSTEEL_INGOT) || stack.isOf(LegendsItems.MONSTER_ESSENCE);
             }
         });
-        addSlot(new Slot(input, 2, 79, 49) {
+        addSlot(new Slot(input, 2, 85, 57) {
             @Override public boolean canInsert(ItemStack stack) {
                 return stack.isOf(LegendsItems.VERDANT_CRYSTAL) || isCatalyst(stack.getItem());
             }
         });
-        for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 148 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(playerInventory, col, 8 + col * 18, 206));
+
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 57 + col * 18, 170 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(new Slot(playerInventory, col, 57 + col * 18, 224));
+        }
     }
 
     @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
         if (id != BUTTON_TEMPERING_RUNES && id != BUTTON_REFORGE_STONE) return false;
         if (player.getWorld().isClient) return true;
+
         if (id == BUTTON_TEMPERING_RUNES) {
             if (!has(0, LegendsItems.RUNE_SHARD, 1) || !has(1, LegendsItems.STARSTEEL_INGOT, 2)
                     || !has(2, LegendsItems.VERDANT_CRYSTAL, 1)) {
                 player.sendMessage(Text.literal("§cНужны: осколок руны, 2 слитка звёздной стали и изумрудный кристалл."), true);
                 return true;
             }
-            consume(0, 1); consume(1, 2); consume(2, 1);
+            consume(0, 1);
+            consume(1, 2);
+            consume(2, 1);
             player.giveItemStack(new ItemStack(LegendsItems.TEMPERING_RUNE, 2));
             crafted(player, "Созданы две руны закалки.");
             return true;
         }
+
         Item stone = reforgeStoneFor(input.getStack(2).getItem());
         if (stone == null) {
             player.sendMessage(Text.literal("§cПоложи в третий слот материал-катализатор камня перековки."), true);
@@ -72,7 +83,9 @@ public final class MythicForgeScreenHandler extends ScreenHandler {
             player.sendMessage(Text.literal("§cНужны: осколок руны и эссенция чудовища."), true);
             return true;
         }
-        consume(0, 1); consume(1, 1); consume(2, 1);
+        consume(0, 1);
+        consume(1, 1);
+        consume(2, 1);
         player.giveItemStack(new ItemStack(stone));
         crafted(player, "Создан камень перековки. Он складывается в стопки до 64 штук.");
         return true;
@@ -93,17 +106,25 @@ public final class MythicForgeScreenHandler extends ScreenHandler {
         if (catalyst == Items.ECHO_SHARD) return LegendsItems.SWIFT_REFORGE_STONE;
         return null;
     }
+
     private static boolean isCatalyst(Item item) { return reforgeStoneFor(item) != null; }
+
     private boolean has(int slot, Item item, int count) {
         ItemStack stack = input.getStack(slot);
         return stack.isOf(item) && stack.getCount() >= count;
     }
-    private void consume(int slot, int count) { input.getStack(slot).decrement(count); input.markDirty(); }
+
+    private void consume(int slot, int count) {
+        input.getStack(slot).decrement(count);
+        input.markDirty();
+    }
+
     private static void crafted(PlayerEntity player, String message) {
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_ANVIL_USE,
                 SoundCategory.BLOCKS, 0.8F, 1.0F);
         player.sendMessage(Text.literal("§a" + message), false);
     }
+
     @Override
     public ItemStack quickMove(PlayerEntity player, int slotIndex) {
         ItemStack empty = ItemStack.EMPTY;
@@ -118,10 +139,12 @@ public final class MythicForgeScreenHandler extends ScreenHandler {
         slot.onTakeItem(player, original);
         return moved;
     }
+
     @Override
     public boolean canUse(PlayerEntity player) {
         return ScreenHandler.canUse(context, player, LegendsBlocks.MYTHIC_FORGE);
     }
+
     @Override
     public void onClosed(PlayerEntity player) {
         super.onClosed(player);

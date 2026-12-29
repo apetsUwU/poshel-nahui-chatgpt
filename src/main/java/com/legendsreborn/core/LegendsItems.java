@@ -174,6 +174,31 @@ public final class LegendsItems {
     public static final Item DRUID_SIGIL = register("druid_sigil", new LoreItem(new Item.Settings(),
             "Знак пути друида.", "Класс выбирается командой /legends choose druid."));
 
+    public static final Item MOONLEAF_PLANT_ITEM = register("moonleaf_plant",
+            new BlockItem(LegendsBlocks.MOONLEAF_PLANT, new Item.Settings()));
+    public static final Item STARBLOOM_PLANT_ITEM = register("starbloom_plant",
+            new BlockItem(LegendsBlocks.STARBLOOM_PLANT, new Item.Settings()));
+    public static final Item WAYFARER_BOARD_ITEM = register("wayfarer_board",
+            new BlockItem(LegendsBlocks.WAYFARER_BOARD, new Item.Settings()));
+    public static final Item TRAIL_RATIONS = register("trail_rations",
+            new Item(new Item.Settings().food(new FoodComponent.Builder()
+                    .hunger(8).saturationModifier(0.8F).build())));
+    public static final Item GROVE_TEA = register("grove_tea",
+            new AdventurerConsumableItem(new Item.Settings().maxCount(8), 0.0F,
+                    new String[]{"Тёплый чай из трав Верхнего мира.", "ПКМ: ночное зрение и плавное падение."},
+                    new AdventurerConsumableItem.Boost(StatusEffects.NIGHT_VISION, 60, 0, "Ночное зрение"),
+                    new AdventurerConsumableItem.Boost(StatusEffects.SLOW_FALLING, 20, 0, "Плавное падение")));
+    public static final Item VILLAGE_LEDGER = register("village_ledger",
+            new LoreItem(new Item.Settings().maxCount(1),
+                    "Записи странствующих летописцев.",
+                    "Путевые заметки о лагерях, растениях и торговых маршрутах."));
+    public static final Item HERBALIST_SPAWN_EGG = register("herbalist_spawn_egg",
+            new SpawnEggItem(LegendsEntities.HERBALIST, 0x789C58, 0xE7D6A5, new Item.Settings()));
+    public static final Item CARTOGRAPHER_SPAWN_EGG = register("cartographer_spawn_egg",
+            new SpawnEggItem(LegendsEntities.CARTOGRAPHER, 0x5D7EAD, 0xD6C39C, new Item.Settings()));
+    public static final Item ARCHIVIST_SPAWN_EGG = register("archivist_spawn_egg",
+            new SpawnEggItem(LegendsEntities.ARCHIVIST, 0x8B6EA8, 0xE8D9B6, new Item.Settings()));
+
     public static final Item FOREST_WISP_SPAWN_EGG = register("forest_wisp_spawn_egg",
             new SpawnEggItem(LegendsEntities.FOREST_WISP, 0x62CDB8, 0xD6FFF1, new Item.Settings()));
 
@@ -249,6 +274,15 @@ public final class LegendsItems {
                             entries.add(ASSASSIN_SIGIL);
                             entries.add(PALADIN_SIGIL);
                             entries.add(DRUID_SIGIL);
+                            entries.add(MOONLEAF_PLANT_ITEM);
+                            entries.add(STARBLOOM_PLANT_ITEM);
+                            entries.add(WAYFARER_BOARD_ITEM);
+                            entries.add(TRAIL_RATIONS);
+                            entries.add(GROVE_TEA);
+                            entries.add(VILLAGE_LEDGER);
+                            entries.add(HERBALIST_SPAWN_EGG);
+                            entries.add(CARTOGRAPHER_SPAWN_EGG);
+                            entries.add(ARCHIVIST_SPAWN_EGG);
                             entries.add(FOREST_WISP_SPAWN_EGG);
                         })
                         .build());

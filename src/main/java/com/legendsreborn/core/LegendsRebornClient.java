@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.entity.VillagerEntityRenderer;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -15,6 +16,9 @@ import org.lwjgl.glfw.GLFW;
 public class LegendsRebornClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        EntityRendererRegistry.register(LegendsEntities.HERBALIST, VillagerEntityRenderer::new);
+        EntityRendererRegistry.register(LegendsEntities.CARTOGRAPHER, VillagerEntityRenderer::new);
+        EntityRendererRegistry.register(LegendsEntities.ARCHIVIST, VillagerEntityRenderer::new);
         EntityRendererRegistry.register(LegendsEntities.FOREST_WISP, ForestWispEntityRenderer::new);
         HandledScreens.register(LegendsScreenHandlers.MYTHIC_FORGE, MythicForgeScreen::new);
         ItemTooltipCallback.EVENT.register((stack, context, tooltip) -> {

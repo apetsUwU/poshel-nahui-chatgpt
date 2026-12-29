@@ -145,6 +145,7 @@ public class LegendsRebornMod implements ModInitializer {
         LegendsBlocks.register();
         LegendsItems.register();
         LegendsEntities.registerAttributes();
+        VillageTradeSystem.register();
         LegendsWorldgen.register();
         LegendsScreenHandlers.register();
         ItemRarityRegistry.registerDefaults();
