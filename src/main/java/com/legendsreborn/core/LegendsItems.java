@@ -189,9 +189,7 @@ public final class LegendsItems {
                     new AdventurerConsumableItem.Boost(StatusEffects.NIGHT_VISION, 60, 0, "Ночное зрение"),
                     new AdventurerConsumableItem.Boost(StatusEffects.SLOW_FALLING, 20, 0, "Плавное падение")));
     public static final Item VILLAGE_LEDGER = register("village_ledger",
-            new LoreItem(new Item.Settings().maxCount(1),
-                    "Записи странствующих летописцев.",
-                    "Путевые заметки о лагерях, растениях и торговых маршрутах."));
+            new WayfarerLedgerItem(new Item.Settings().maxCount(1)));
     public static final Item HERBALIST_SPAWN_EGG = register("herbalist_spawn_egg",
             new SpawnEggItem(LegendsEntities.HERBALIST, 0x789C58, 0xE7D6A5, new Item.Settings()));
     public static final Item CARTOGRAPHER_SPAWN_EGG = register("cartographer_spawn_egg",
