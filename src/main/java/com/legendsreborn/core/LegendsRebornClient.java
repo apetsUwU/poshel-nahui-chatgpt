@@ -52,6 +52,8 @@ public class LegendsRebornClient implements ClientModInitializer {
                 "key.legends_reborn_core.cast",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_R,"category.legends_reborn_core"));
         KeyBinding skillTree=KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.legends_reborn_core.skill_tree",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_B,"category.legends_reborn_core"));
+        KeyBinding guide=KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.legends_reborn_core.guide",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_G,"category.legends_reborn_core"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while(cast.wasPressed()){
@@ -64,6 +66,12 @@ public class LegendsRebornClient implements ClientModInitializer {
                 if(client.player!=null&&client.world!=null&&client.currentScreen==null
                         &&ClientPlayNetworking.canSend(LegendsRebornMod.SKILL_TREE_REQUEST_PACKET)){
                     ClientPlayNetworking.send(LegendsRebornMod.SKILL_TREE_REQUEST_PACKET,PacketByteBufs.create());
+                }
+            }
+            while(guide.wasPressed()){
+                if(client.player!=null&&client.world!=null&&client.currentScreen==null
+                        &&ClientPlayNetworking.canSend(LegendsRebornMod.GUIDE_REQUEST_PACKET)){
+                    ClientPlayNetworking.send(LegendsRebornMod.GUIDE_REQUEST_PACKET,PacketByteBufs.create());
                 }
             }
         });
