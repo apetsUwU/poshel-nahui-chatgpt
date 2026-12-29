@@ -146,6 +146,7 @@ public class LegendsRebornMod implements ModInitializer {
         LegendsItems.register();
         LegendsEntities.registerAttributes();
         LegendsWorldgen.register();
+        LegendsScreenHandlers.register();
         ItemRarityRegistry.registerDefaults();
 
         // Feeding a Forest Wisp its native berry grants a short blessing of the grove.
