@@ -576,60 +576,6 @@ tasks.register('generateLegendsTextures') {
                     new Color(220,192,246),new Color(42,29,66),4f)
                 line(g,128,95,128,180,new Color(244,222,255),7f)
                 line(g,88,128,168,128,new Color(170,128,212),6f)
-            } else if(kind.endsWith('_reforge_stone')) {
-                Color accent = new Color(119,193,154)
-                if(kind=='quarry_reforge_stone') accent=new Color(188,151,91)
-                else if(kind=='prospector_reforge_stone') accent=new Color(92,202,111)
-                else if(kind=='silk_reforge_stone') accent=new Color(222,224,234)
-                else if(kind=='steadfast_reforge_stone') accent=new Color(147,157,184)
-                else if(kind=='mending_reforge_stone') accent=new Color(241,194,88)
-                else if(kind=='diver_reforge_stone') accent=new Color(67,176,208)
-                else if(kind=='breath_reforge_stone') accent=new Color(174,227,234)
-                else if(kind=='tide_reforge_stone') accent=new Color(64,142,201)
-                else if(kind=='frost_reforge_stone') accent=new Color(174,224,255)
-                else if(kind=='feather_reforge_stone') accent=new Color(237,220,175)
-                else if(kind=='briar_reforge_stone') accent=new Color(177,95,81)
-                else if(kind=='swift_reforge_stone') accent=new Color(171,143,224)
-                poly(g,[[128,36],[194,72],[211,137],[170,205],[86,205],[45,137],[62,72]],
-                    new Color(39,42,55),new Color(12,16,25),9f)
-                poly(g,[[128,51],[179,81],[192,135],[159,185],[97,185],[64,135],[77,81]],
-                    new Color(79,87,104),accent,5f)
-                if(kind=='quarry_reforge_stone') {
-                    line(g,76,91,178,155,accent,12f); line(g,177,91,78,155,accent,12f)
-                    line(g,91,84,165,84,new Color(237,225,199),5f)
-                } else if(kind=='prospector_reforge_stone') {
-                    poly(g,[[128,73],[168,119],[128,165],[88,119]],accent,new Color(31,71,55),5f)
-                    line(g,128,76,128,163,new Color(226,255,210),5f)
-                } else if(kind=='silk_reforge_stone') {
-                    for(int i=0;i<4;i++) { line(g,82+i*22,88,82+i*22,165,accent,5f); line(g,76,91+i*22,180,91+i*22,accent,5f) }
-                } else if(kind=='steadfast_reforge_stone') {
-                    poly(g,[[128,75],[174,94],[165,145],[128,175],[91,145],[82,94]],accent,new Color(35,43,61),5f)
-                    line(g,106,120,122,137,new Color(247,248,255),6f); line(g,122,137,151,102,new Color(247,248,255),6f)
-                } else if(kind=='mending_reforge_stone') {
-                    poly(g,[[114,80],[142,80],[142,112],[174,112],[174,140],[142,140],[142,172],[114,172],[114,140],[82,140],[82,112],[114,112]],accent,new Color(68,51,28),4f)
-                } else if(kind=='diver_reforge_stone') {
-                    g.setColor(accent); g.fillOval(92,91,34,34); g.fillOval(137,117,22,22); g.fillOval(107,150,15,15)
-                    line(g,73,170,170,170,new Color(199,244,249),5f)
-                } else if(kind=='breath_reforge_stone') {
-                    line(g,77,107,112,91,accent,8f); line(g,112,91,145,111,accent,8f); line(g,145,111,180,92,accent,8f)
-                    line(g,77,139,112,123,accent,8f); line(g,112,123,145,143,accent,8f); line(g,145,143,180,124,accent,8f)
-                } else if(kind=='tide_reforge_stone') {
-                    line(g,67,133,98,112,accent,9f); line(g,98,112,128,133,accent,9f); line(g,128,133,158,112,accent,9f); line(g,158,112,189,133,accent,9f)
-                    line(g,67,158,98,137,accent,7f); line(g,98,137,128,158,accent,7f); line(g,128,158,158,137,accent,7f)
-                } else if(kind=='frost_reforge_stone') {
-                    line(g,128,76,128,179,accent,8f); line(g,81,102,175,154,accent,8f); line(g,81,154,175,102,accent,8f)
-                    line(g,128,76,112,94,accent,5f); line(g,128,76,144,94,accent,5f)
-                } else if(kind=='feather_reforge_stone') {
-                    poly(g,[[92,171],[107,91],[161,66],[173,131],[128,178]],accent,new Color(75,62,42),4f)
-                    line(g,105,159,157,91,new Color(255,249,223),5f)
-                } else if(kind=='briar_reforge_stone') {
-                    line(g,128,174,128,82,accent,8f); line(g,128,116,91,95,accent,8f); line(g,128,137,167,111,accent,8f)
-                    poly(g,[[91,95],[83,72],[109,89]],accent,new Color(52,37,44),3f)
-                    poly(g,[[167,111],[178,86],[151,105]],accent,new Color(52,37,44),3f)
-                } else {
-                    line(g,78,99,151,99,accent,8f); line(g,68,127,140,127,accent,8f); line(g,79,155,151,155,accent,8f)
-                    poly(g,[[153,80],[188,127],[153,174]],accent,new Color(58,42,81),4f)
-                }
             } else {
                 drawBadge(g,kind)
             }
@@ -757,6 +703,95 @@ tasks.register('generateLegendsTextures') {
                 }
                 ImageIO.write(sprite,'png',new File(root,filename+'.png'))
             }
+        }
+
+        // Reforge stones are rendered in a separate pass so the main icon renderer
+        // stays below Groovy's generated-method bytecode limit. Every item gets its own PNG.
+        def reforgeStoneSpecs = [
+            ['quarry_reforge_stone', 0xFFBC975B, 0],
+            ['prospector_reforge_stone', 0xFF5CC978, 1],
+            ['silk_reforge_stone', 0xFFE2E5EF, 2],
+            ['steadfast_reforge_stone', 0xFF929FB8, 3],
+            ['mending_reforge_stone', 0xFFF1C258, 4],
+            ['diver_reforge_stone', 0xFF43B0D0, 5],
+            ['breath_reforge_stone', 0xFFB2E3EA, 6],
+            ['tide_reforge_stone', 0xFF408EC9, 7],
+            ['frost_reforge_stone', 0xFFB0E0FF, 8],
+            ['feather_reforge_stone', 0xFFEDDCB0, 9],
+            ['briar_reforge_stone', 0xFFB15F51, 10],
+            ['swift_reforge_stone', 0xFFAB8FE0, 11]
+        ]
+        reforgeStoneSpecs.each { spec ->
+            String name = spec[0] as String
+            int accent = spec[1] as int
+            int style = spec[2] as int
+            BufferedImage icon = new BufferedImage(32,32,BufferedImage.TYPE_INT_ARGB)
+            def pixel = { int x,int y,int color ->
+                if(x>=0&&x<32&&y>=0&&y<32) icon.setRGB(x,y,color)
+            }
+            int dark = 0xFF171722
+            int mid = 0xFF454657
+            int light = 0xFFE8E1D2
+            // A faceted rune-stone silhouette, with a second inset layer.
+            for(int y=3;y<=28;y++) {
+                int half = y<=15 ? y-2 : 28-y
+                for(int x=16-half;x<=16+half;x++) pixel(x,y,dark)
+            }
+            for(int y=5;y<=26;y++) {
+                int half = y<=15 ? y-4 : 26-y
+                for(int x=16-half;x<=16+half;x++) {
+                    int color = ((x+y+style)%5==0) ? light : mid
+                    pixel(x,y,color)
+                }
+            }
+            for(int y=7;y<=24;y++) {
+                int half = y<=15 ? y-6 : 24-y
+                for(int x=16-half;x<=16+half;x++) pixel(x,y,accent)
+            }
+            // Individual marks are recognisable even at Minecraft inventory size.
+            if(style==0) {
+                for(int k=0;k<11;k++) { pixel(10+k,10+k,light); pixel(11+k,10+k,light) }
+                for(int k=0;k<8;k++) pixel(16,12+k,dark)
+            } else if(style==1) {
+                for(int k=0;k<11;k++) { pixel(16-k,10+k,light); pixel(16+k,10+k,light) }
+                pixel(16,8,light); pixel(16,22,light)
+            } else if(style==2) {
+                for(int k=0;k<4;k++) {
+                    pixel(10+k*4,10,light); pixel(10+k*4,21,light)
+                    pixel(10,10+k*4,light); pixel(21,10+k*4,light)
+                }
+            } else if(style==3) {
+                for(int k=0;k<8;k++) { pixel(12+k/2,9+k,dark); pixel(19-k/2,9+k,dark) }
+                pixel(16,8,light); pixel(16,22,light)
+            } else if(style==4) {
+                for(int k=0;k<9;k++) { pixel(12+k%2,10+k,light); pixel(19-k%2,10+k,light) }
+                for(int k=0;k<7;k++) pixel(13+k,15,dark)
+            } else if(style==5) {
+                pixel(10,12,light);pixel(21,12,light);pixel(16,18,light)
+                pixel(12,20,light);pixel(19,20,light)
+            } else if(style==6) {
+                for(int k=0;k<11;k++) { pixel(10+k,11+(k%3),light); pixel(10+k,17+(k%3),light) }
+            } else if(style==7) {
+                for(int k=0;k<8;k++) { pixel(10+k,13,light); pixel(10+k,18,light) }
+                pixel(9,14,light);pixel(18,19,light);pixel(21,14,light)
+            } else if(style==8) {
+                for(int k=0;k<9;k++) {
+                    pixel(16,9+k,light);pixel(16,18-k,light)
+                    pixel(12+k/2,12+k/2,light);pixel(20-k/2,12+k/2,light)
+                }
+            } else if(style==9) {
+                for(int k=0;k<9;k++) { pixel(11+k,19-k,light); if(k%2==0) pixel(12+k,18-k,mid) }
+                pixel(12,19,light);pixel(18,12,light)
+            } else if(style==10) {
+                for(int k=0;k<9;k++) { pixel(16,10+k,light); pixel(11+k/2,10+k,light); pixel(21-k/2,10+k,light) }
+            } else {
+                for(int k=0;k<5;k++) {
+                    pixel(10+k*2,11+k*2,light);pixel(21-k*2,11+k*2,light)
+                    pixel(10+k*2,20-k*2,light);pixel(21-k*2,20-k*2,light)
+                }
+            }
+            pixel(11,8,light); pixel(12,7,light)
+            ImageIO.write(icon,'png',new File(root,name+'.png'))
         }
 
         // Every talent gets its own unique, animated rune icon.
