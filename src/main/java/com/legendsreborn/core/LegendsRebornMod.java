@@ -145,6 +145,8 @@ public class LegendsRebornMod implements ModInitializer {
         LegendsBlocks.register();
         LegendsItems.register();
         LegendsEntities.registerAttributes();
+        LegendsWorldgen.register();
+        ItemRarityRegistry.registerDefaults();
 
         // Feeding a Forest Wisp its native berry grants a short blessing of the grove.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
@@ -251,18 +253,18 @@ public class LegendsRebornMod implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (damageSource.getAttacker() instanceof ServerPlayerEntity player
-                    && getClass(player) != null
-                    && entity.getType().getSpawnGroup() == SpawnGroup.MONSTER) {
-                boolean elite = entity.getType() == EntityType.ENDER_DRAGON
-                        || entity.getType() == EntityType.WITHER
-                        || entity.getType() == EntityType.WARDEN;
-                int reward = elite
-                        ? (entity.getType() == EntityType.WARDEN ? 150 : 250) : 12;
-                addRpgXp(player, reward);
-                if (elite || player.getRandom().nextFloat() < 0.22F) {
-                    player.giveItemStack(new ItemStack(LegendsItems.MONSTER_ESSENCE));
-                    player.sendMessage(Text.literal("§5+ Эссенция чудовища"), true);
+            if (damageSource.getAttacker() instanceof ServerPlayerEntity player) {
+                rollSpecialBossDrop(player, entity);
+                if (getClass(player) != null && entity.getType().getSpawnGroup() == SpawnGroup.MONSTER) {
+                    boolean elite = entity.getType() == EntityType.ENDER_DRAGON
+                            || entity.getType() == EntityType.WITHER
+                            || entity.getType() == EntityType.WARDEN;
+                    int reward = elite ? (entity.getType() == EntityType.WARDEN ? 150 : 250) : 12;
+                    addRpgXp(player, reward);
+                    if (elite || player.getRandom().nextFloat() < 0.22F) {
+                        player.giveItemStack(new ItemStack(LegendsItems.MONSTER_ESSENCE));
+                        player.sendMessage(Text.literal("§5+ Эссенция чудовища"), true);
+                    }
                 }
             }
         });
@@ -785,6 +787,24 @@ public class LegendsRebornMod implements ModInitializer {
         }
         data.writeVarInt(primary);
         ServerPlayNetworking.send(player, SKILL_TREE_DATA_PACKET, data);
+    }
+
+    private static void rollSpecialBossDrop(ServerPlayerEntity player, net.minecraft.entity.LivingEntity boss) {
+        float baseChance;
+        if (boss.getType() == EntityType.ENDER_DRAGON) baseChance = 0.010F;
+        else if (boss.getType() == EntityType.WITHER) baseChance = 0.015F;
+        else if (boss.getType() == EntityType.ELDER_GUARDIAN) baseChance = 0.0075F;
+        else return;
+
+        int misses = Math.min(28, readNumberTag(player, "legends_special_drop_misses_", 0));
+        float chance = Math.min(0.08F, baseChance + misses * 0.0025F);
+        if (player.getRandom().nextFloat() < chance) {
+            player.giveItemStack(new ItemStack(LegendsItems.PRIMORDIAL_HEART));
+            writeNumberTag(player, "legends_special_drop_misses_", 0);
+            player.sendMessage(Text.literal("§dРедкая находка! Получено Особое: Ядро первородного."), false);
+        } else {
+            writeNumberTag(player, "legends_special_drop_misses_", misses + 1);
+        }
     }
 
     private record Skill(String id, String ownerClass, String displayName, String description, StatusEffect effect, int amplifier, int requiredLevel, String prerequisite) { }

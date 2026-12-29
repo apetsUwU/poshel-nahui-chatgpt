@@ -10,6 +10,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.ShovelItem;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolMaterials;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -82,6 +84,31 @@ public final class LegendsItems {
             new BlockItem(LegendsBlocks.ANCIENT_HEART_ORE, new Item.Settings()));
     public static final Item MOONSTONE_ORE_ITEM = register("moonstone_ore",
             new BlockItem(LegendsBlocks.MOONSTONE_ORE, new Item.Settings()));
+    public static final Item STARSTEEL_ORE_ITEM = register("starsteel_ore",
+            new BlockItem(LegendsBlocks.STARSTEEL_ORE, new Item.Settings()));
+    public static final Item VERDANT_CRYSTAL_ORE_ITEM = register("verdant_crystal_ore",
+            new BlockItem(LegendsBlocks.VERDANT_CRYSTAL_ORE, new Item.Settings()));
+
+    public static final Item RAW_STARSTEEL = register("raw_starsteel",
+            new LoreItem(new Item.Settings(), "Необработанный металл из глубин Верхнего мира.", "Переплавляется в слиток звёздной стали."));
+    public static final Item STARSTEEL_INGOT = register("starsteel_ingot",
+            new LoreItem(new Item.Settings(), "Прочный металл с холодным звёздным блеском.", "Материал для рунической ковки."));
+    public static final Item VERDANT_CRYSTAL = register("verdant_crystal",
+            new LoreItem(new Item.Settings(), "Кристалл, выросший в глубинах камня.", "Используется для создания рун закалки."));
+    public static final Item PRIMORDIAL_HEART = register("primordial_heart",
+            new LoreItem(new Item.Settings().maxCount(1), "Особая реликвия, оставшаяся после древнего владыки.", "Крайне редкая добыча с некоторых боссов."));
+    public static final Item RUNIC_FORGING_TEMPLATE = register("runic_forging_template",
+            new LoreItem(new Item.Settings().maxCount(1), "Чертёж для первой ступени рунической ковки.", "Используется в Мифической кузнице для создания эпического клинка."));
+    public static final Item MYTHIC_SMITHING_TEMPLATE = register("mythic_smithing_template",
+            new LoreItem(new Item.Settings().maxCount(1), "Чертёж, усиленный Ядром первородного.", "Позволяет объединить два эпических клинка в один мифический."));
+    public static final Item TEMPERING_RUNE = register("tempering_rune",
+            new TemperingRuneItem(new Item.Settings().maxCount(16)));
+    public static final Item EPIC_RUNEBLADE = register("epic_runeblade",
+            new SwordItem(ToolMaterials.IRON, 3, -2.4F, new Item.Settings().maxCount(1)));
+    public static final Item MYTHIC_RUNEBLADE = register("mythic_runeblade",
+            new SwordItem(ToolMaterials.DIAMOND, 3, -2.4F, new Item.Settings().maxCount(1)));
+    public static final Item MYTHIC_FORGE_ITEM = register("mythic_forge",
+            new BlockItem(LegendsBlocks.MYTHIC_FORGE, new Item.Settings()));
 
     public static final Item RUNIC_PICKAXE = register("runic_pickaxe",
             new PickaxeItem(RunicToolMaterial.INSTANCE, 1, -2.8F, new Item.Settings()));
@@ -148,6 +175,18 @@ public final class LegendsItems {
                             entries.add(MOONLEAF_TONIC);
                             entries.add(ANCIENT_HEART_ORE_ITEM);
                             entries.add(MOONSTONE_ORE_ITEM);
+                            entries.add(STARSTEEL_ORE_ITEM);
+                            entries.add(VERDANT_CRYSTAL_ORE_ITEM);
+                            entries.add(RAW_STARSTEEL);
+                            entries.add(STARSTEEL_INGOT);
+                            entries.add(VERDANT_CRYSTAL);
+                            entries.add(PRIMORDIAL_HEART);
+                            entries.add(RUNIC_FORGING_TEMPLATE);
+                            entries.add(MYTHIC_SMITHING_TEMPLATE);
+                            entries.add(TEMPERING_RUNE);
+                            entries.add(EPIC_RUNEBLADE);
+                            entries.add(MYTHIC_RUNEBLADE);
+                            entries.add(MYTHIC_FORGE_ITEM);
                             entries.add(RUNIC_PICKAXE);
                             entries.add(RUNIC_SHOVEL);
                             entries.add(RUNIC_HELMET);

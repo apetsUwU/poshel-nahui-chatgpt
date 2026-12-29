@@ -3,6 +3,7 @@ package com.legendsreborn.core;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -14,6 +15,11 @@ public class LegendsRebornClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(LegendsEntities.FOREST_WISP, ForestWispEntityRenderer::new);
+        ItemTooltipCallback.EVENT.register((stack, context, tooltip) -> {
+            if (stack.isEmpty()) return;
+            if (!LegendsRebornMod.MOD_ID.equals(net.minecraft.registry.Registries.ITEM.getId(stack.getItem()).getNamespace())) return;
+            ItemRarityRegistry.appendTooltip(stack, tooltip);
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(LegendsRebornMod.CLASS_SELECT_OPEN_PACKET,
                 (client, handler, buf, responseSender) -> {
