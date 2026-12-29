@@ -532,6 +532,104 @@ tasks.register('generateLegendsTextures') {
                     gem(g,x-13,y-13,26,30,new Color(255,222,128))
                 }
                 gem(g,85,56,86,144,new Color(184,101,255)); line(g,128,71,128,186,new Color(255,244,220,210),4f)
+            } else if(kind=='raw_starsteel') {
+                poly(g,[[64,116],[84,72],[138,55],[193,83],[207,142],[163,190],[96,184]],
+                    new Color(111,83,56),new Color(35,28,25),9f)
+                poly(g,[[81,111],[101,82],[144,72],[177,92],[184,139],[150,164],[105,158]],
+                    new Color(171,132,79),new Color(66,48,32),4f)
+                poly(g,[[101,91],[143,76],[168,95],[140,108]],
+                    new Color(226,193,128),null,1f)
+                line(g,101,129,137,147,new Color(81,59,39),7f)
+            } else if(kind=='starsteel_ingot') {
+                poly(g,[[53,105],[89,75],[197,75],[219,112],[180,179],[75,179],[41,139]],
+                    new Color(57,57,65),new Color(20,21,30),9f)
+                poly(g,[[65,108],[96,88],[185,88],[202,111],[171,160],[83,160],[55,135]],
+                    new Color(170,141,96),new Color(76,60,44),4f)
+                poly(g,[[96,89],[185,89],[202,111],[114,111]],
+                    new Color(238,213,154),null,1f)
+                line(g,92,135,166,135,new Color(107,83,54),5f)
+            } else if(kind=='verdant_crystal') {
+                poly(g,[[128,29],[198,95],[176,188],[128,226],[78,185],[59,94]],
+                    new Color(21,62,54),new Color(11,28,29),9f)
+                poly(g,[[128,43],[181,100],[164,176],[128,204],[90,172],[78,101]],
+                    new Color(47,141,102),new Color(19,81,66),4f)
+                poly(g,[[128,43],[128,204],[90,172],[78,101]],
+                    new Color(123,218,153),null,1f)
+                poly(g,[[128,43],[181,100],[164,176],[128,204]],
+                    new Color(35,104,94),null,1f)
+                line(g,99,94,119,67,new Color(226,255,194),5f)
+            } else if(kind=='primordial_heart') {
+                poly(g,[[128,213],[60,148],[48,99],[76,66],[111,75],[128,107],
+                        [145,75],[180,66],[208,99],[196,148]],
+                    new Color(44,91,100),new Color(14,32,43),9f)
+                poly(g,[[128,192],[77,143],[70,103],[93,85],[117,99],[128,129],
+                        [139,99],[163,85],[186,103],[179,143]],
+                    new Color(114,198,181),new Color(38,112,118),4f)
+                poly(g,[[128,192],[77,143],[70,103],[93,85],[117,99],[128,129]],
+                    new Color(180,240,201),null,1f)
+                line(g,99,111,118,131,new Color(238,255,229),5f)
+            } else if(kind=='tempering_rune') {
+                g.setColor(new Color(28,27,42)); g.fillOval(48,48,160,160)
+                g.setColor(new Color(142,95,176)); g.fillOval(61,61,134,134)
+                g.setColor(new Color(48,42,73)); g.fillOval(76,76,104,104)
+                poly(g,[[128,68],[147,111],[128,146],[109,111]],
+                    new Color(220,192,246),new Color(42,29,66),4f)
+                line(g,128,95,128,180,new Color(244,222,255),7f)
+                line(g,88,128,168,128,new Color(170,128,212),6f)
+            } else if(kind.endsWith('_reforge_stone')) {
+                Color accent = new Color(119,193,154)
+                if(kind=='quarry_reforge_stone') accent=new Color(188,151,91)
+                else if(kind=='prospector_reforge_stone') accent=new Color(92,202,111)
+                else if(kind=='silk_reforge_stone') accent=new Color(222,224,234)
+                else if(kind=='steadfast_reforge_stone') accent=new Color(147,157,184)
+                else if(kind=='mending_reforge_stone') accent=new Color(241,194,88)
+                else if(kind=='diver_reforge_stone') accent=new Color(67,176,208)
+                else if(kind=='breath_reforge_stone') accent=new Color(174,227,234)
+                else if(kind=='tide_reforge_stone') accent=new Color(64,142,201)
+                else if(kind=='frost_reforge_stone') accent=new Color(174,224,255)
+                else if(kind=='feather_reforge_stone') accent=new Color(237,220,175)
+                else if(kind=='briar_reforge_stone') accent=new Color(177,95,81)
+                else if(kind=='swift_reforge_stone') accent=new Color(171,143,224)
+                poly(g,[[128,36],[194,72],[211,137],[170,205],[86,205],[45,137],[62,72]],
+                    new Color(39,42,55),new Color(12,16,25),9f)
+                poly(g,[[128,51],[179,81],[192,135],[159,185],[97,185],[64,135],[77,81]],
+                    new Color(79,87,104),accent,5f)
+                if(kind=='quarry_reforge_stone') {
+                    line(g,76,91,178,155,accent,12f); line(g,177,91,78,155,accent,12f)
+                    line(g,91,84,165,84,new Color(237,225,199),5f)
+                } else if(kind=='prospector_reforge_stone') {
+                    poly(g,[[128,73],[168,119],[128,165],[88,119]],accent,new Color(31,71,55),5f)
+                    line(g,128,76,128,163,new Color(226,255,210),5f)
+                } else if(kind=='silk_reforge_stone') {
+                    for(int i=0;i<4;i++) { line(g,82+i*22,88,82+i*22,165,accent,5f); line(g,76,91+i*22,180,91+i*22,accent,5f) }
+                } else if(kind=='steadfast_reforge_stone') {
+                    poly(g,[[128,75],[174,94],[165,145],[128,175],[91,145],[82,94]],accent,new Color(35,43,61),5f)
+                    line(g,106,120,122,137,new Color(247,248,255),6f); line(g,122,137,151,102,new Color(247,248,255),6f)
+                } else if(kind=='mending_reforge_stone') {
+                    poly(g,[[114,80],[142,80],[142,112],[174,112],[174,140],[142,140],[142,172],[114,172],[114,140],[82,140],[82,112],[114,112]],accent,new Color(68,51,28),4f)
+                } else if(kind=='diver_reforge_stone') {
+                    g.setColor(accent); g.fillOval(92,91,34,34); g.fillOval(137,117,22,22); g.fillOval(107,150,15,15)
+                    line(g,73,170,170,170,new Color(199,244,249),5f)
+                } else if(kind=='breath_reforge_stone') {
+                    line(g,77,107,112,91,accent,8f); line(g,112,91,145,111,accent,8f); line(g,145,111,180,92,accent,8f)
+                    line(g,77,139,112,123,accent,8f); line(g,112,123,145,143,accent,8f); line(g,145,143,180,124,accent,8f)
+                } else if(kind=='tide_reforge_stone') {
+                    line(g,67,133,98,112,accent,9f); line(g,98,112,128,133,accent,9f); line(g,128,133,158,112,accent,9f); line(g,158,112,189,133,accent,9f)
+                    line(g,67,158,98,137,accent,7f); line(g,98,137,128,158,accent,7f); line(g,128,158,158,137,accent,7f)
+                } else if(kind=='frost_reforge_stone') {
+                    line(g,128,76,128,179,accent,8f); line(g,81,102,175,154,accent,8f); line(g,81,154,175,102,accent,8f)
+                    line(g,128,76,112,94,accent,5f); line(g,128,76,144,94,accent,5f)
+                } else if(kind=='feather_reforge_stone') {
+                    poly(g,[[92,171],[107,91],[161,66],[173,131],[128,178]],accent,new Color(75,62,42),4f)
+                    line(g,105,159,157,91,new Color(255,249,223),5f)
+                } else if(kind=='briar_reforge_stone') {
+                    line(g,128,174,128,82,accent,8f); line(g,128,116,91,95,accent,8f); line(g,128,137,167,111,accent,8f)
+                    poly(g,[[91,95],[83,72],[109,89]],accent,new Color(52,37,44),3f)
+                    poly(g,[[167,111],[178,86],[151,105]],accent,new Color(52,37,44),3f)
+                } else {
+                    line(g,78,99,151,99,accent,8f); line(g,68,127,140,127,accent,8f); line(g,79,155,151,155,accent,8f)
+                    poly(g,[[153,80],[188,127],[153,174]],accent,new Color(58,42,81),4f)
+                }
             } else {
                 drawBadge(g,kind)
             }
@@ -554,7 +652,10 @@ tasks.register('generateLegendsTextures') {
             'wayfarer_contract','smith_contract','moonleaf_tonic',
             'raw_starsteel','starsteel_ingot','verdant_crystal','primordial_heart',
             'runic_forging_template','mythic_smithing_template','tempering_rune','epic_runeblade','mythic_runeblade',
-            'runic_pickaxe','runic_shovel','runic_helmet','runic_chestplate','runic_leggings','runic_boots'
+            'runic_pickaxe','runic_shovel','runic_helmet','runic_chestplate','runic_leggings','runic_boots',
+            'quarry_reforge_stone','prospector_reforge_stone','silk_reforge_stone','steadfast_reforge_stone',
+            'mending_reforge_stone','diver_reforge_stone','breath_reforge_stone','tide_reforge_stone',
+            'frost_reforge_stone','feather_reforge_stone','briar_reforge_stone','swift_reforge_stone'
         ]
         // Keep custom inventory sprites crisp while giving them a little more readable pixel detail.
         // Existing silhouettes are rasterised to 32x32 (not smoothed), transparent glow is removed,
@@ -788,6 +889,25 @@ tasks.register('generateLegendsTextures') {
             }
             ImageIO.write(image,'png',new File(blockRoot,kind+'.png'))
         }
+
+        // Separate 16x16 pixel texture for the Mythic Forge block (not a shared atlas).
+        def forgeTexture = new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
+        int[][] forgePalette = [
+            [24,22,31],[48,43,53],[82,65,57],[128,94,65],
+            [171,129,79],[208,170,103],[57,113,119],[101,179,169]
+        ] as int[][]
+        for(int y=0;y<16;y++) for(int x=0;x<16;x++) {
+            int[] p
+            if(x<2 || x>13 || y<2 || y>13) p=forgePalette[0]
+            else if(x==2 || x==13 || y==2 || y==13) p=forgePalette[1]
+            else if(y==4 || y==11) p=forgePalette[2]
+            else if(x==4 || x==11) p=forgePalette[3]
+            else if(x>=6 && x<=9 && y>=6 && y<=9) p=((x+y)%2==0)?forgePalette[7]:forgePalette[6]
+            else if(x==5 || x==10) p=forgePalette[4]
+            else p=forgePalette[3]
+            forgeTexture.setRGB(x,y,(0xFF<<24)|(p[0]<<16)|(p[1]<<8)|p[2])
+        }
+        ImageIO.write(forgeTexture,'png',new File(blockRoot,'mythic_forge.png'))
 
         // Recolour the actual vanilla iron armour sheets; their 64x32 UV layout and pixel details stay intact.
         def armorRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/models/armor').asFile
