@@ -12,6 +12,7 @@ import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.ShovelItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -103,6 +104,43 @@ public final class LegendsItems {
             new LoreItem(new Item.Settings().maxCount(1), "Чертёж, усиленный Ядром первородного.", "Позволяет объединить два эпических клинка в один мифический."));
     public static final Item TEMPERING_RUNE = register("tempering_rune",
             new TemperingRuneItem(new Item.Settings().maxCount(16)));
+
+    public static final Item QUARRY_REFORGE_STONE = register("quarry_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.EFFICIENCY, 3,
+                    ReforgeStoneItem.Target.TOOL, "Камень карьера"));
+    public static final Item PROSPECTOR_REFORGE_STONE = register("prospector_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.FORTUNE, 2,
+                    ReforgeStoneItem.Target.PICKAXE, "Камень старателя"));
+    public static final Item SILK_REFORGE_STONE = register("silk_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.SILK_TOUCH, 1,
+                    ReforgeStoneItem.Target.PICKAXE, "Камень шёлка"));
+    public static final Item STEADFAST_REFORGE_STONE = register("steadfast_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.UNBREAKING, 3,
+                    ReforgeStoneItem.Target.EQUIPMENT, "Камень стойкости"));
+    public static final Item MENDING_REFORGE_STONE = register("mending_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.MENDING, 1,
+                    ReforgeStoneItem.Target.EQUIPMENT, "Камень починки"));
+    public static final Item DIVER_REFORGE_STONE = register("diver_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.AQUA_AFFINITY, 1,
+                    ReforgeStoneItem.Target.HELMET, "Камень ныряльщика"));
+    public static final Item BREATH_REFORGE_STONE = register("breath_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.RESPIRATION, 3,
+                    ReforgeStoneItem.Target.HELMET, "Камень глубин"));
+    public static final Item TIDE_REFORGE_STONE = register("tide_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.DEPTH_STRIDER, 3,
+                    ReforgeStoneItem.Target.BOOTS, "Камень прилива"));
+    public static final Item FROST_REFORGE_STONE = register("frost_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.FROST_WALKER, 2,
+                    ReforgeStoneItem.Target.BOOTS, "Камень инея"));
+    public static final Item FEATHER_REFORGE_STONE = register("feather_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.FEATHER_FALLING, 4,
+                    ReforgeStoneItem.Target.BOOTS, "Камень пера"));
+    public static final Item BRIAR_REFORGE_STONE = register("briar_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.THORNS, 2,
+                    ReforgeStoneItem.Target.ARMOR, "Камень шипов"));
+    public static final Item SWIFT_REFORGE_STONE = register("swift_reforge_stone",
+            new ReforgeStoneItem(new Item.Settings().maxCount(64), Enchantments.SWIFT_SNEAK, 3,
+                    ReforgeStoneItem.Target.LEGGINGS, "Камень тени"));
     public static final Item EPIC_RUNEBLADE = register("epic_runeblade",
             new SwordItem(ToolMaterials.IRON, 3, -2.4F, new Item.Settings().maxCount(1)));
     public static final Item MYTHIC_RUNEBLADE = register("mythic_runeblade",
@@ -184,6 +222,18 @@ public final class LegendsItems {
                             entries.add(RUNIC_FORGING_TEMPLATE);
                             entries.add(MYTHIC_SMITHING_TEMPLATE);
                             entries.add(TEMPERING_RUNE);
+                            entries.add(QUARRY_REFORGE_STONE);
+                            entries.add(PROSPECTOR_REFORGE_STONE);
+                            entries.add(SILK_REFORGE_STONE);
+                            entries.add(STEADFAST_REFORGE_STONE);
+                            entries.add(MENDING_REFORGE_STONE);
+                            entries.add(DIVER_REFORGE_STONE);
+                            entries.add(BREATH_REFORGE_STONE);
+                            entries.add(TIDE_REFORGE_STONE);
+                            entries.add(FROST_REFORGE_STONE);
+                            entries.add(FEATHER_REFORGE_STONE);
+                            entries.add(BRIAR_REFORGE_STONE);
+                            entries.add(SWIFT_REFORGE_STONE);
                             entries.add(EPIC_RUNEBLADE);
                             entries.add(MYTHIC_RUNEBLADE);
                             entries.add(MYTHIC_FORGE_ITEM);
