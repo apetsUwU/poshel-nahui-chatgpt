@@ -39,5 +39,17 @@
   "item.legends_reborn_core.smith_contract": "Контракт кузнеца",
   "item.legends_reborn_core.moonleaf_tonic": "Настой лунника",
   "block.legends_reborn_core.ancient_heart_ore": "Руда древнего сердца",
-  "block.legends_reborn_core.moonstone_ore": "Лунная руда"
+  "block.legends_reborn_core.moonstone_ore": "Лунная руда",
+  "item.legends_reborn_core.raw_starsteel": "Необработанная звёздная сталь",
+  "item.legends_reborn_core.starsteel_ingot": "Слиток звёздной стали",
+  "item.legends_reborn_core.verdant_crystal": "Изумрудный кристалл",
+  "item.legends_reborn_core.primordial_heart": "Ядро первородного",
+  "item.legends_reborn_core.runic_forging_template": "Чертёж рунической ковки",
+  "item.legends_reborn_core.mythic_smithing_template": "Чертёж мифического сплава",
+  "item.legends_reborn_core.tempering_rune": "Руна закалки",
+  "item.legends_reborn_core.epic_runeblade": "Эпический рунический клинок",
+  "item.legends_reborn_core.mythic_runeblade": "Мифический рунический клинок",
+  "item.legends_reborn_core.mythic_forge": "Мифическая кузница",
+  "block.legends_reborn_core.starsteel_ore": "Руда звёздной стали",
+  "block.legends_reborn_core.verdant_crystal_ore": "Руда изумрудного кристалла"
 }

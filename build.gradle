@@ -23,7 +23,7 @@ plugins {
 }
 
 group = 'com.legendsreborn'
-version = '1.1.7'
+version = '1.2.0'
 
 base { archivesName = 'legends-reborn-core' }
 
@@ -552,6 +552,8 @@ tasks.register('generateLegendsTextures') {
             'class_reforming_sigil','monster_essence','healing_draught','mana_tonic','guardian_elixir',
             'ancient_heart_fragment','moonstone_fragment','grove_fiber','moonleaf','grove_sigil',
             'wayfarer_contract','smith_contract','moonleaf_tonic',
+            'raw_starsteel','starsteel_ingot','verdant_crystal','primordial_heart',
+            'runic_forging_template','mythic_smithing_template','tempering_rune','epic_runeblade','mythic_runeblade',
             'runic_pickaxe','runic_shovel','runic_helmet','runic_chestplate','runic_leggings','runic_boots'
         ]
         // Keep custom inventory sprites crisp while giving them a little more readable pixel detail.
@@ -755,13 +757,17 @@ tasks.register('generateLegendsTextures') {
         }
         def blockRoot=generatedTextureResources.get().dir('assets/legends_reborn_core/textures/block').asFile
         blockRoot.mkdirs()
-        ['ancient_heart_ore','moonstone_ore'].each { kind ->
+        ['ancient_heart_ore','moonstone_ore','starsteel_ore','verdant_crystal_ore'].each { kind ->
             def image=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
             Random textureRandom=new Random(kind.hashCode())
             boolean moon=kind=='moonstone_ore'
             int[][] orePalette=moon
                     ? [[91,133,148],[119,164,177],[151,190,197],[70,111,132]]
-                    : [[126,69,46],[157,91,57],[190,123,76],[94,51,39]]
+                    : (kind=='starsteel_ore'
+                        ? [[129,103,63],[164,132,78],[201,171,108],[91,74,50]]
+                        : (kind=='verdant_crystal_ore'
+                            ? [[43,112,83],[65,153,110],[105,196,143],[31,78,69]]
+                            : [[126,69,46],[157,91,57],[190,123,76],[94,51,39]]))
             def flecks=[
                 [1,2],[2,2],[2,3],[3,3],[4,3],
                 [9,1],[10,1],[11,1],[10,2],[11,2],[12,2],

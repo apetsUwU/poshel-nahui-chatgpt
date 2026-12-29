@@ -39,5 +39,17 @@
   "item.legends_reborn_core.smith_contract": "Smith Contract",
   "item.legends_reborn_core.moonleaf_tonic": "Moonleaf Tonic",
   "block.legends_reborn_core.ancient_heart_ore": "Ancient Heart Ore",
-  "block.legends_reborn_core.moonstone_ore": "Moonstone Ore"
+  "block.legends_reborn_core.moonstone_ore": "Moonstone Ore",
+  "item.legends_reborn_core.raw_starsteel": "Raw Starsteel",
+  "item.legends_reborn_core.starsteel_ingot": "Starsteel Ingot",
+  "item.legends_reborn_core.verdant_crystal": "Verdant Crystal",
+  "item.legends_reborn_core.primordial_heart": "Primordial Heart",
+  "item.legends_reborn_core.runic_forging_template": "Runic Forging Pattern",
+  "item.legends_reborn_core.mythic_smithing_template": "Mythic Forging Pattern",
+  "item.legends_reborn_core.tempering_rune": "Tempering Rune",
+  "item.legends_reborn_core.epic_runeblade": "Epic Runeblade",
+  "item.legends_reborn_core.mythic_runeblade": "Mythic Runeblade",
+  "item.legends_reborn_core.mythic_forge": "Mythic Forge",
+  "block.legends_reborn_core.starsteel_ore": "Starsteel Ore",
+  "block.legends_reborn_core.verdant_crystal_ore": "Verdant Crystal Ore"
 }

@@ -1,4 +1,4 @@
-# LEGENDS: Reborn Core 1.1.0
+# LEGENDS: Reborn Core 1.2.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
@@ -61,3 +61,15 @@ The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creatur
 - Two recruitable vanilla-model traders: **Lior the Cartographer** and **Brom the Runic Smith**, each with their own profession and trade offers.
 - The Grove Sigil is crafted from vanilla materials, so access to the new dimension does not depend on resources found inside it.
 - New crafting recipes and illustrated Field Journal entries for the dimension, ores, resources and traders.
+
+
+## 1.2.0 — Overworld progression foundation
+
+- Two new Overworld resources: Starsteel Ore and Verdant Crystal Ore, with biome generation, mining drops and processing.
+- Shared rarity categories: Common, Uncommon, Rare, Epic, Legendary, Mythic and the separate Special category.
+- Equipment upgrades from I to III using Tempering Runes.
+- A dedicated Mythic Forge with station-only recipes for Epic and Mythic Runeblades and Tempering Runes.
+- Primordial Heart: Special boss drop from the Ender Dragon, Wither and Elder Guardian. Initial odds: 1.0%, 1.5% and 0.75%; a pity counter adds 0.25 percentage points after each unsuccessful eligible boss kill, up to 8%.
+- The Mythic Forging Pattern requires a Primordial Heart, diamonds and Echo Shards. The Mythic Forge itself is intentionally expensive.
+
+More Overworld structures, NPCs, creatures, bosses and resource chains are the next development stage. Dimension-specific content remains deferred until the Overworld phase is complete. Temporary textures are deliberate and will be replaced by the user's final texture pack.
