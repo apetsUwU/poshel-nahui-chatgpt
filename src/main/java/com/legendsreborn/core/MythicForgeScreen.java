@@ -10,17 +10,17 @@ public final class MythicForgeScreen extends HandledScreen<MythicForgeScreenHand
     public MythicForgeScreen(MythicForgeScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
         backgroundWidth = 256;
-        backgroundHeight = 222;
-        playerInventoryTitleY = 112;
+        backgroundHeight = 246;
+        playerInventoryTitleY = 134;
     }
     @Override protected void init() {
         super.init();
         addDrawableChild(ButtonWidget.builder(Text.literal("2 руны закалки"),
                 button -> clickButton(MythicForgeScreenHandler.BUTTON_TEMPERING_RUNES))
-                .dimensions(x + 132, y + 67, 112, 20).build());
+                .dimensions(x + 132, y + 61, 112, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Камень перековки"),
                 button -> clickButton(MythicForgeScreenHandler.BUTTON_REFORGE_STONE))
-                .dimensions(x + 132, y + 93, 112, 20).build());
+                .dimensions(x + 132, y + 109, 112, 20).build());
     }
     private void clickButton(int id) {
         if (client != null && client.interactionManager != null && client.player != null)
