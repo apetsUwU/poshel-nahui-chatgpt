@@ -801,8 +801,8 @@ tasks.register('generateLegendsTextures') {
                     int half=y<15?y-4:26-y
                     for(int x=16-half;x<=16+half;x++) px(x,y,accent)
                 }
-                for(int y=7;y<=18;y++) px(11+(y-7)/2,y,highlight)
-                for(int y=12;y<=23;y++) px(21-(y-12)/2,y,shadow)
+                for(int y=7;y<=18;y++) px(11+(y-7).intdiv(2),y,highlight)
+                for(int y=12;y<=23;y++) px(21-(y-12).intdiv(2),y,shadow)
             } else if(style==3) {
                 // Special heart relic: pixel-art heart with a bright core.
                 for(int y=8;y<=23;y++) {
