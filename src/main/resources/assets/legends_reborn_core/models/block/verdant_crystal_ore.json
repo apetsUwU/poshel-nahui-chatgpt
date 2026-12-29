@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "legends_reborn_core:block/verdant_crystal_ore"
+  }
+}
