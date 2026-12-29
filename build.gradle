@@ -717,7 +717,7 @@ tasks.register('generateLegendsTextures') {
                     pixel(10,10+k*4,light); pixel(21,10+k*4,light)
                 }
             } else if(style==3) {
-                for(int k=0;k<8;k++) { pixel(12+k/2,9+k,dark); pixel(19-k/2,9+k,dark) }
+                for(int k=0;k<8;k++) { pixel(12+k.intdiv(2),9+k,dark); pixel(19-k.intdiv(2),9+k,dark) }
                 pixel(16,8,light); pixel(16,22,light)
             } else if(style==4) {
                 for(int k=0;k<9;k++) { pixel(12+k%2,10+k,light); pixel(19-k%2,10+k,light) }
@@ -733,13 +733,13 @@ tasks.register('generateLegendsTextures') {
             } else if(style==8) {
                 for(int k=0;k<9;k++) {
                     pixel(16,9+k,light);pixel(16,18-k,light)
-                    pixel(12+k/2,12+k/2,light);pixel(20-k/2,12+k/2,light)
+                    pixel(12+k.intdiv(2),12+k.intdiv(2),light);pixel(20-k.intdiv(2),12+k.intdiv(2),light)
                 }
             } else if(style==9) {
                 for(int k=0;k<9;k++) { pixel(11+k,19-k,light); if(k%2==0) pixel(12+k,18-k,mid) }
                 pixel(12,19,light);pixel(18,12,light)
             } else if(style==10) {
-                for(int k=0;k<9;k++) { pixel(16,10+k,light); pixel(11+k/2,10+k,light); pixel(21-k/2,10+k,light) }
+                for(int k=0;k<9;k++) { pixel(16,10+k,light); pixel(11+k.intdiv(2),10+k,light); pixel(21-k.intdiv(2),10+k,light) }
             } else {
                 for(int k=0;k<5;k++) {
                     pixel(10+k*2,11+k*2,light);pixel(21-k*2,11+k*2,light)
@@ -780,7 +780,7 @@ tasks.register('generateLegendsTextures') {
                     int right=y<10?25:y<19?26:22
                     for(int x=left;x<=right;x++) px(x,y,accent)
                 }
-                for(int k=0;k<8;k++) px(9+k,8+k/2,highlight)
+                for(int k=0;k<8;k++) px(9+k,8+k.intdiv(2),highlight)
                 for(int k=0;k<5;k++) px(18+k,16+k,shadow)
             } else if(style==1) {
                 // Refined ingot, with beveled corners.
@@ -824,7 +824,7 @@ tasks.register('generateLegendsTextures') {
                     if(d<=100) px(x,y,accent)
                     if(d>=65&&d<=82) px(x,y,highlight)
                 }
-                for(int k=0;k<9;k++) { px(16,9+k,highlight); px(15-k/2,13+k,shadow); px(16+k/2,13+k,shadow) }
+                for(int k=0;k<9;k++) { px(16,9+k,highlight); px(15-k.intdiv(2),13+k,shadow); px(16+k.intdiv(2),13+k,shadow) }
             }
             ImageIO.write(icon,'png',new File(root,name+'.png'))
         }
