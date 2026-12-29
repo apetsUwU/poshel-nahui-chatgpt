@@ -48,6 +48,8 @@ public class LegendsRebornMod implements ModInitializer {
     public static final Identifier CLASS_SELECTION_DONE_PACKET = new Identifier(MOD_ID, "class_selection_done");
     public static final Identifier GUIDE_DATA_PACKET = new Identifier(MOD_ID, "guide_data");
     public static final Identifier GUIDE_REQUEST_PACKET = new Identifier(MOD_ID, "guide_request");
+    public static final Identifier LEDGER_REQUEST_PACKET = new Identifier(MOD_ID, "ledger_request");
+    public static final Identifier LEDGER_DATA_PACKET = new Identifier(MOD_ID, "ledger_data");
     public static final Identifier SKILL_TREE_REQUEST_PACKET = new Identifier(MOD_ID, "skill_tree_request");
     public static final Identifier SKILL_TREE_DATA_PACKET = new Identifier(MOD_ID, "skill_tree_data");
     public static final Identifier INVEST_SKILL_PACKET = new Identifier(MOD_ID, "invest_skill");
@@ -205,6 +207,9 @@ public class LegendsRebornMod implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(GUIDE_REQUEST_PACKET,
                 (server, player, handler, buf, responseSender) ->
                         server.execute(() -> openFieldGuide(player)));
+        ServerPlayNetworking.registerGlobalReceiver(LEDGER_REQUEST_PACKET,
+                (server, player, handler, buf, responseSender) ->
+                        server.execute(() -> openWayfarerLedger(player)));
         ServerPlayNetworking.registerGlobalReceiver(INVEST_SKILL_PACKET,
                 (server, player, handler, buf, responseSender) -> {
                     String skillId = buf.readString(64);
@@ -310,11 +315,28 @@ public class LegendsRebornMod implements ModInitializer {
             if (hasItem(player, LegendsItems.VILLAGE_LEDGER)) discover(player, 16777216);
             if (hasItem(player, LegendsItems.WAYFARER_BOARD_ITEM)) discover(player, 268435456);
             if (!player.getWorld().getEntitiesByType(LegendsEntities.HERBALIST,
-                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 33554432);
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) {
+                discover(player, 33554432);
+                discoverLedgerFlag(player, 1);
+            }
             if (!player.getWorld().getEntitiesByType(LegendsEntities.CARTOGRAPHER,
-                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 67108864);
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) {
+                discover(player, 67108864);
+                discoverLedgerFlag(player, 2);
+            }
             if (!player.getWorld().getEntitiesByType(LegendsEntities.ARCHIVIST,
-                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 134217728);
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) {
+                discover(player, 134217728);
+                discoverLedgerFlag(player, 4);
+            }
+            if (!player.getWorld().getEntitiesByType(LegendsEntities.FOREST_WISP,
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) {
+                discover(player, 32);
+                discoverLedgerFlag(player, 32);
+            }
+            String dimensionId = player.getWorld().getRegistryKey().getValue().toString();
+            if (dimensionId.equals("legends_reborn_core:ancient_grove")) discoverLedgerFlag(player, 8);
+            if (dimensionId.equals("legends_reborn_core:ashen_wastes")) discoverLedgerFlag(player, 16);
             if (hasItem(player, LegendsItems.WAYFARER_CONTRACT) || !player.getWorld().getEntitiesByClass(
                     VillagerEntity.class, player.getBoundingBox().expand(24),
                     villager -> villager.getCustomName() != null
@@ -600,6 +622,20 @@ public class LegendsRebornMod implements ModInitializer {
         addTag(player, prefix + value);
     }
 
+    private static String readStringTag(ServerPlayerEntity player, String prefix) {
+        for (String tag : player.getCommandTags()) {
+            if (tag.startsWith(prefix)) return tag.substring(prefix.length());
+        }
+        return "";
+    }
+
+    private static void writeStringTag(ServerPlayerEntity player, String prefix, String value) {
+        for (String tag : new ArrayList<>(player.getCommandTags())) {
+            if (tag.startsWith(prefix)) removeTag(player, tag);
+        }
+        addTag(player, prefix + value);
+    }
+
     private static int xpRequired(int level) { return 100 + (level - 1) * 50; }
 
     private static int showLevel(ServerCommandSource source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -709,6 +745,46 @@ public class LegendsRebornMod implements ModInitializer {
         PacketByteBuf data = PacketByteBufs.create();
         data.writeVarInt(readNumberTag(player, "legends_discoveries_", 0));
         ServerPlayNetworking.send(player, GUIDE_DATA_PACKET, data);
+    }
+
+    /** Opens the travel ledger and sends the current position plus saved camp marker. */
+    public static void openWayfarerLedger(ServerPlayerEntity player) {
+        discoverLedgerFlag(player, 4096);
+        PacketByteBuf data = PacketByteBufs.create();
+        data.writeVarInt(readNumberTag(player, "legends_ledger_flags_", 0));
+        data.writeVarInt(readNumberTag(player, "legends_discoveries_", 0));
+        data.writeString(player.getWorld().getRegistryKey().getValue().toString());
+        data.writeInt(player.getBlockX());
+        data.writeInt(player.getBlockY());
+        data.writeInt(player.getBlockZ());
+        String campDimension = readStringTag(player, "legends_ledger_camp_dimension_");
+        boolean campKnown = !campDimension.isEmpty();
+        data.writeBoolean(campKnown);
+        if (campKnown) {
+            data.writeInt(readNumberTag(player, "legends_ledger_camp_x_", 0));
+            data.writeInt(readNumberTag(player, "legends_ledger_camp_y_", 0));
+            data.writeInt(readNumberTag(player, "legends_ledger_camp_z_", 0));
+            data.writeString(campDimension);
+        }
+        ServerPlayNetworking.send(player, LEDGER_DATA_PACKET, data);
+    }
+
+    /** Called when the player reads a roadside board in a generated camp. */
+    public static void recordWayfarerCamp(ServerPlayerEntity player,
+                                          net.minecraft.util.math.BlockPos pos,
+                                          net.minecraft.world.World world) {
+        discoverLedgerFlag(player, 64);
+        writeNumberTag(player, "legends_ledger_camp_x_", pos.getX());
+        writeNumberTag(player, "legends_ledger_camp_y_", pos.getY());
+        writeNumberTag(player, "legends_ledger_camp_z_", pos.getZ());
+        writeStringTag(player, "legends_ledger_camp_dimension_",
+                world.getRegistryKey().getValue().toString());
+    }
+
+    /** Persistent, per-player ledger discovery bit. */
+    public static void discoverLedgerFlag(ServerPlayerEntity player, int bit) {
+        int flags = readNumberTag(player, "legends_ledger_flags_", 0);
+        if ((flags & bit) == 0) writeNumberTag(player, "legends_ledger_flags_", flags | bit);
     }
 
     public static void beginRespec(ServerPlayerEntity player) {
