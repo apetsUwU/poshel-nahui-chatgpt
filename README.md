@@ -1,4 +1,4 @@
-# LEGENDS: Reborn Core 1.2.0
+# LEGENDS: Reborn Core 1.3.0
 
 Prototype for **Minecraft Java 1.20.1 + Fabric**.
 
@@ -73,3 +73,26 @@ The Forest Wisp still uses the vanilla Allay model and behaviour. Custom creatur
 - The Mythic Forging Pattern requires a Primordial Heart, diamonds and Echo Shards. The Mythic Forge itself is intentionally expensive.
 
 More Overworld structures, NPCs, creatures, bosses and resource chains are the next development stage. Dimension-specific content remains deferred until the Overworld phase is complete. Temporary textures are deliberate and will be replaced by the user's final texture pack.
+
+
+## 1.3.0 — Mythic Forge interface and equipment reforge stones
+
+- The Mythic Forge now opens a dedicated inventory GUI with three ingredient slots and server-validated action buttons.
+- The GUI can make two Tempering Runes from a Rune Shard, two Starsteel Ingots and a Verdant Crystal.
+- The GUI can make one of twelve stackable Reforge Stones from a Rune Shard, Monster Essence and a specific catalyst:
+  - Iron Ingot → Quarry Stone (Efficiency III for pickaxes, shovels and hoes).
+  - Emerald → Prospector Stone (Fortune II for pickaxes).
+  - String → Silk Stone (Silk Touch for pickaxes).
+  - Diamond → Steadfast Stone (Unbreaking III for armor and tools).
+  - Experience Bottle → Mending Stone (Mending for armor and tools).
+  - Prismarine Shard → Diver Stone (Aqua Affinity for helmets).
+  - Prismarine Crystals → Breath Stone (Respiration III for helmets).
+  - Nautilus Shell → Tide Stone (Depth Strider III for boots).
+  - Packed Ice → Frost Stone (Frost Walker II for boots).
+  - Feather → Feather Stone (Feather Falling IV for boots).
+  - Cactus → Briar Stone (Thorns II for armor).
+  - Echo Shard → Swift Stone (Swift Sneak III for leggings).
+- Reforge Stones stack to 64 and are consumed when applied to a matching armor piece or tool. They do not apply to swords.
+- Each new stone has its own model reference and its own generated PNG. The Mythic Forge block also has a dedicated 16×16 pixel texture.
+
+Right-click the Mythic Forge to open the GUI. Place the base Rune Shard in slot one, the material in slot two and the catalyst/crystal in slot three. Choose the corresponding action button. All checks and item consumption are performed server-side.
