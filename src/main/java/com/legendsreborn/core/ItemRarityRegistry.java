@@ -28,7 +28,13 @@ public final class ItemRarityRegistry {
                 LegendsItems.DRUID_SIGIL, LegendsItems.RAW_STARSTEEL);
         register(ItemRarity.UNCOMMON, LegendsItems.RUNE_SHARD, LegendsItems.MONSTER_ESSENCE,
                 LegendsItems.WAYFINDER_CHARM, LegendsItems.STARSTEEL_INGOT, LegendsItems.MOONLEAF_TONIC,
-                LegendsItems.CINDER_TONIC, LegendsItems.TEMPERING_RUNE);
+                LegendsItems.CINDER_TONIC, LegendsItems.TEMPERING_RUNE,
+                LegendsItems.QUARRY_REFORGE_STONE, LegendsItems.PROSPECTOR_REFORGE_STONE,
+                LegendsItems.SILK_REFORGE_STONE, LegendsItems.STEADFAST_REFORGE_STONE,
+                LegendsItems.MENDING_REFORGE_STONE, LegendsItems.DIVER_REFORGE_STONE,
+                LegendsItems.BREATH_REFORGE_STONE, LegendsItems.TIDE_REFORGE_STONE,
+                LegendsItems.FROST_REFORGE_STONE, LegendsItems.FEATHER_REFORGE_STONE,
+                LegendsItems.BRIAR_REFORGE_STONE, LegendsItems.SWIFT_REFORGE_STONE);
         register(ItemRarity.RARE, LegendsItems.MANA_CRYSTAL, LegendsItems.ANCIENT_HEART_FRAGMENT,
                 LegendsItems.MOONSTONE_FRAGMENT, LegendsItems.GROVE_SIGIL, LegendsItems.ASHEN_SIGIL,
                 LegendsItems.EMBER_SHARD, LegendsItems.RUNIC_PICKAXE, LegendsItems.RUNIC_SHOVEL,
