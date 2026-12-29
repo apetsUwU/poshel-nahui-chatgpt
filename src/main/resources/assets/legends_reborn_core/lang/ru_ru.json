@@ -51,5 +51,17 @@
   "item.legends_reborn_core.mythic_runeblade": "Мифический рунический клинок",
   "item.legends_reborn_core.mythic_forge": "Мифическая кузница",
   "block.legends_reborn_core.starsteel_ore": "Руда звёздной стали",
-  "block.legends_reborn_core.verdant_crystal_ore": "Руда изумрудного кристалла"
+  "block.legends_reborn_core.verdant_crystal_ore": "Руда изумрудного кристалла",
+  "item.legends_reborn_core.quarry_reforge_stone": "Камень карьера",
+  "item.legends_reborn_core.prospector_reforge_stone": "Камень старателя",
+  "item.legends_reborn_core.silk_reforge_stone": "Камень шёлка",
+  "item.legends_reborn_core.steadfast_reforge_stone": "Камень стойкости",
+  "item.legends_reborn_core.mending_reforge_stone": "Камень починки",
+  "item.legends_reborn_core.diver_reforge_stone": "Камень ныряльщика",
+  "item.legends_reborn_core.breath_reforge_stone": "Камень глубин",
+  "item.legends_reborn_core.tide_reforge_stone": "Камень прилива",
+  "item.legends_reborn_core.frost_reforge_stone": "Камень инея",
+  "item.legends_reborn_core.feather_reforge_stone": "Камень пера",
+  "item.legends_reborn_core.briar_reforge_stone": "Камень шипов",
+  "item.legends_reborn_core.swift_reforge_stone": "Камень тени"
 }
