@@ -41,6 +41,27 @@ public class LegendsRebornClient implements ClientModInitializer {
                     int discoveries=buf.readVarInt();
                     client.execute(() -> client.setScreen(new FieldGuideScreen(discoveries)));
                 });
+        ClientPlayNetworking.registerGlobalReceiver(LegendsRebornMod.LEDGER_DATA_PACKET,
+                (client, handler, buf, responseSender) -> {
+                    int flags = buf.readVarInt();
+                    int discoveries = buf.readVarInt();
+                    String dimension = buf.readString(128);
+                    int x = buf.readInt(), y = buf.readInt(), z = buf.readInt();
+                    boolean campKnown = buf.readBoolean();
+                    int campX = 0, campY = 0, campZ = 0;
+                    String campDimension = "";
+                    if (campKnown) {
+                        campX = buf.readInt();
+                        campY = buf.readInt();
+                        campZ = buf.readInt();
+                        campDimension = buf.readString(128);
+                    }
+                    final int savedX = campX, savedY = campY, savedZ = campZ;
+                    final String savedDimension = campDimension;
+                    client.execute(() -> client.setScreen(new WayfarerLedgerScreen(
+                            flags, discoveries, dimension, x, y, z,
+                            campKnown, savedX, savedY, savedZ, savedDimension)));
+                });
         ClientPlayNetworking.registerGlobalReceiver(LegendsRebornMod.SKILL_TREE_DATA_PACKET,
                 (client, handler, buf, responseSender) -> {
                     String classId=buf.readString(32);
