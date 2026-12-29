@@ -47,6 +47,7 @@ public class LegendsRebornMod implements ModInitializer {
     public static final Identifier CLASS_SELECT_OPEN_PACKET = new Identifier(MOD_ID, "class_select_open");
     public static final Identifier CLASS_SELECTION_DONE_PACKET = new Identifier(MOD_ID, "class_selection_done");
     public static final Identifier GUIDE_DATA_PACKET = new Identifier(MOD_ID, "guide_data");
+    public static final Identifier GUIDE_REQUEST_PACKET = new Identifier(MOD_ID, "guide_request");
     public static final Identifier SKILL_TREE_REQUEST_PACKET = new Identifier(MOD_ID, "skill_tree_request");
     public static final Identifier SKILL_TREE_DATA_PACKET = new Identifier(MOD_ID, "skill_tree_data");
     public static final Identifier INVEST_SKILL_PACKET = new Identifier(MOD_ID, "invest_skill");
@@ -201,6 +202,9 @@ public class LegendsRebornMod implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(SKILL_TREE_REQUEST_PACKET,
                 (server, player, handler, buf, responseSender) ->
                         server.execute(() -> sendSkillTree(player)));
+        ServerPlayNetworking.registerGlobalReceiver(GUIDE_REQUEST_PACKET,
+                (server, player, handler, buf, responseSender) ->
+                        server.execute(() -> openFieldGuide(player)));
         ServerPlayNetworking.registerGlobalReceiver(INVEST_SKILL_PACKET,
                 (server, player, handler, buf, responseSender) -> {
                     String skillId = buf.readString(64);
@@ -297,6 +301,20 @@ public class LegendsRebornMod implements ModInitializer {
             if (hasItem(player, LegendsItems.MOONSTONE_FRAGMENT) || hasItem(player, LegendsItems.MOONSTONE_ORE_ITEM)) discover(player, 65536);
             if (hasItem(player, LegendsItems.GROVE_FIBER) || hasItem(player, LegendsItems.MOONLEAF)) discover(player, 131072);
             if (hasItem(player, LegendsItems.MOONLEAF_TONIC)) discover(player, 1048576);
+            if (hasItem(player, LegendsItems.MOONLEAF_PLANT_ITEM)
+                    || hasItem(player, LegendsItems.STARBLOOM_PLANT_ITEM)) discover(player, 2097152);
+            if (hasItem(player, LegendsItems.RAW_STARSTEEL)
+                    || hasItem(player, LegendsItems.VERDANT_CRYSTAL)) discover(player, 4194304);
+            if (hasItem(player, LegendsItems.TRAIL_RATIONS)
+                    || hasItem(player, LegendsItems.GROVE_TEA)) discover(player, 8388608);
+            if (hasItem(player, LegendsItems.VILLAGE_LEDGER)) discover(player, 16777216);
+            if (hasItem(player, LegendsItems.WAYFARER_BOARD_ITEM)) discover(player, 268435456);
+            if (!player.getWorld().getEntitiesByType(LegendsEntities.HERBALIST,
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 33554432);
+            if (!player.getWorld().getEntitiesByType(LegendsEntities.CARTOGRAPHER,
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 67108864);
+            if (!player.getWorld().getEntitiesByType(LegendsEntities.ARCHIVIST,
+                    player.getBoundingBox().expand(20), entity -> true).isEmpty()) discover(player, 134217728);
             if (hasItem(player, LegendsItems.WAYFARER_CONTRACT) || !player.getWorld().getEntitiesByClass(
                     VillagerEntity.class, player.getBoundingBox().expand(24),
                     villager -> villager.getCustomName() != null
